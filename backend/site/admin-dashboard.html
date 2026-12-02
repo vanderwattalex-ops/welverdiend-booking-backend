@@ -2522,6 +2522,7 @@
         ${(p.specials || []).map((sp, i) => `
           <div class="special-card" data-i="${i}" style="border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;">
             <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:8px;"><input type="checkbox" class="sp-active" ${sp.active ? "checked" : ""}> Special is running</label>
+            <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><input type="checkbox" class="sp-inbanner" ${sp.inBanner !== false ? "checked" : ""}> Show it in the bar at the top of every page (untick to keep the discount but hide the message)</label>
             <div class="settings-row">
               <div class="settings-field"><label>Name guests see</label><input type="text" class="sp-name" maxlength="60" value="${escAttr(sp.name)}"></div>
               <div class="settings-field"><label>% off the nightly rate</label><input type="number" class="sp-percent" min="0" max="50" step="0.5" value="${sp.percent}"></div>
@@ -2541,10 +2542,40 @@
           </div>`).join("")}
       </div>
       <button type="button" class="btn-add-extra" id="add-special-btn">+ Add a special</button>
+      <h3 style="margin:26px 0 4px;">Banner messages</h3>
+      <div class="range-source" style="margin-bottom:10px;">Extra lines in the bar at the top of every page, under the special. No discount is attached. A message hides itself after its "show until" day.</div>
+      <div id="notices-list">
+        ${(p.notices || []).map((n, i) => `
+          <div class="notice-card" data-i="${i}" style="border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;">
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:8px;"><input type="checkbox" class="nt-active" ${n.active ? "checked" : ""}> Show this message</label>
+            <div class="settings-field"><label>Message</label><input type="text" class="nt-text" maxlength="200" value="${escAttr(n.text)}"></div>
+            <div class="settings-row">
+              <div class="settings-field"><label>Link (optional, e.g. /booking-widget.html?unit=unit1)</label><input type="text" class="nt-link" maxlength="300" value="${escAttr(n.link)}"></div>
+              <div class="settings-field"><label>Link words</label><input type="text" class="nt-linktext" maxlength="30" placeholder="Check dates" value="${escAttr(n.linkText)}"></div>
+              <div class="settings-field"><label>Show until (optional)</label><input type="date" class="nt-until" value="${n.showUntil}"></div>
+            </div>
+            <input type="hidden" class="nt-id" value="${escAttr(n.id)}">
+            <button type="button" class="btn-reblock nt-remove">Remove this message</button>
+          </div>`).join("")}
+      </div>
+      ${(p.notices || []).length < 3 ? `<button type="button" class="btn-add-extra" id="add-notice-btn">+ Add a banner message</button>` : ""}
     `;
+    const addNotice = document.getElementById("add-notice-btn");
+    if(addNotice) addNotice.onclick = () => {
+      const cur = readPromotionsFromForm();
+      cur.notices.push({ id: "notice-" + Date.now(), text: "", link: "", linkText: "", showUntil: "", active: true });
+      renderPromotions(cur);
+    };
+    ed.querySelectorAll(".nt-remove").forEach(btn => {
+      btn.onclick = () => {
+        const cur = readPromotionsFromForm();
+        cur.notices.splice(Number(btn.closest(".notice-card").dataset.i), 1);
+        renderPromotions(cur);
+      };
+    });
     document.getElementById("add-special-btn").onclick = () => {
       const cur = readPromotionsFromForm();
-      cur.specials.push({ id: "special-" + Date.now(), name: "", percent: 10, minNights: 2, units: units.map(u => u.id), stayFrom: new Date().toISOString().slice(0,10), stayTo: "", bookBy: "", active: true, reason: "" });
+      cur.specials.push({ id: "special-" + Date.now(), name: "", percent: 10, minNights: 2, units: units.map(u => u.id), stayFrom: new Date().toISOString().slice(0,10), stayTo: "", bookBy: "", active: true, inBanner: true, reason: "" });
       renderPromotions(cur);
     };
     ed.querySelectorAll(".sp-remove").forEach(btn => {
@@ -2572,9 +2603,18 @@
       stayTo: c.querySelector(".sp-to").value,
       bookBy: c.querySelector(".sp-bookby").value,
       active: c.querySelector(".sp-active").checked,
+      inBanner: c.querySelector(".sp-inbanner").checked,
       reason: c.querySelector(".sp-reason").value.trim()
     }));
-    return { longStay: { enabled: document.getElementById("ls-enabled").checked, tiers }, specials };
+    const notices = [...document.querySelectorAll("#notices-list .notice-card")].map(c => ({
+      id: c.querySelector(".nt-id").value,
+      text: c.querySelector(".nt-text").value.trim(),
+      link: c.querySelector(".nt-link").value.trim(),
+      linkText: c.querySelector(".nt-linktext").value.trim(),
+      showUntil: c.querySelector(".nt-until").value,
+      active: c.querySelector(".nt-active").checked
+    }));
+    return { longStay: { enabled: document.getElementById("ls-enabled").checked, tiers }, specials, notices };
   }
 
   async function savePromotions(){

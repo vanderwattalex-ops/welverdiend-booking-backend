@@ -37,8 +37,17 @@ const DEFAULT_PROMOTIONS = {
       active: true,
       reason: "Fuel is expensive, so we're giving road-trippers a break."
     }
-  ]
+  ],
+  // Extra lines for the slim banner at the top of every page (news, open
+  // dates). No discount attached; each hides itself after its "show until" day.
+  notices: []
 };
+
+// A banner link may only go to a page on this site or to an https address.
+function cleanLink(v) {
+  const s = String(v || "").trim().slice(0, 300);
+  return /^\/(?!\/)/.test(s) || /^https:\/\//i.test(s) ? s : "";
+}
 
 const round2 = n => Math.round(Number(n) * 100) / 100;
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
@@ -63,11 +72,30 @@ function normalisePromotions(p) {
       stayTo: isDate(s.stayTo) ? s.stayTo : "",
       bookBy: isDate(s.bookBy) ? s.bookBy : "",
       active: s.active !== false,
+      // false = the discount still applies, but the special is left out of the top banner
+      inBanner: s.inBanner !== false,
       reason: String(s.reason || "").trim().slice(0, 240)
     }))
     .filter(s => s.name && s.percent > 0 && s.percent <= 50 && s.units.length)
     .slice(0, 10);
-  return { longStay: { enabled: ls.enabled !== false && tiers.length > 0, tiers }, specials };
+  const notices = (Array.isArray(src.notices) ? src.notices : [])
+    .map((n, i) => ({
+      id: String(n.id || "").slice(0, 60) || "notice-" + Date.now() + "-" + i,
+      text: String(n.text || "").replace(/\s+/g, " ").trim().slice(0, 200),
+      link: cleanLink(n.link),
+      linkText: String(n.linkText || "").trim().slice(0, 30),
+      showUntil: isDate(n.showUntil) ? n.showUntil : "",
+      active: n.active !== false
+    }))
+    .filter(n => n.text)
+    .slice(0, 3);
+  return { longStay: { enabled: ls.enabled !== false && tiers.length > 0, tiers }, specials, notices };
+}
+
+/** Banner messages that are switched on and not past their "show until" day. */
+function runningNotices(promotions, today) {
+  const t = today || new Date().toISOString().slice(0, 10);
+  return ((promotions && promotions.notices) || []).filter(n => n.active && (!n.showUntil || n.showUntil >= t));
 }
 
 // Each night is named by its date (check-in night = checkIn date).
@@ -125,4 +153,4 @@ function bestDiscount({ unitId, checkIn, nights, rate, promotions, today }) {
   return options.reduce((best, o) => (o.amount > best.amount ? o : best));
 }
 
-module.exports = { DEFAULT_PROMOTIONS, normalisePromotions, runningSpecials, bestDiscount, nightDates };
+module.exports = { DEFAULT_PROMOTIONS, normalisePromotions, runningSpecials, runningNotices, bestDiscount, nightDates };

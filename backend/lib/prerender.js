@@ -21,6 +21,7 @@ const fs = require("fs").promises;
 const { getSiteContent } = require("./siteContent");
 const { thumbUrl, heroImgAttrs } = require("./thumbnails");
 const { getFacts, factsHtml, longStayText, SITE } = require("./siteFacts");
+const { runningNotices } = require("./promotions");
 
 const CONTENT_TTL_MS = 60 * 1000;
 let contentCache = { at: 0, value: null };
@@ -391,11 +392,22 @@ function addPromotions(page, facts, html) {
   if (!facts || !facts.promotions) return html;
   const specials = facts.specials || [];
   const sp = specials[0];
+  const lines = [];
+  const bannerSp = specials.find(s => s.inBanner !== false);
+  if (bannerSp) {
+    const link = `/booking-widget.html${bannerSp.units.length === 1 ? "?unit=" + bannerSp.units[0] : ""}`;
+    lines.push(`<p class="promo-line"><span>${specialSentence(bannerSp)}</span> <a href="${link}">Check dates</a></p>`);
+  }
   if (sp) {
-    const link = `/booking-widget.html${sp.units.length === 1 ? "?unit=" + sp.units[0] : ""}`;
-    html = html.replace(/(<a class="skip-link"[^>]*>[^<]*<\/a>)/,
-      `$1\n<div class="promo-banner"><span>${specialSentence(sp)}</span> <a href="${link}">Check dates</a></div>`);
     html = html.split("<small>Save up to R250 per night</small>").join(`<small>${sp.percent}% off ${unitNames(sp.units)}</small>`);
+  }
+  for (const n of runningNotices(facts.promotions)) {
+    const a = n.link ? ` <a href="${esc(n.link)}">${esc(n.linkText || "Check dates")}</a>` : "";
+    lines.push(`<p class="promo-line"><span>${esc(n.text)}</span>${a}</p>`);
+  }
+  if (lines.length) {
+    html = html.replace(/(<a class="skip-link"[^>]*>[^<]*<\/a>)/,
+      `$1\n<div class="promo-banner">${lines.join("")}</div>`);
   }
   const ls = longStayText(facts.promotions);
   if (page === "index.html") {
