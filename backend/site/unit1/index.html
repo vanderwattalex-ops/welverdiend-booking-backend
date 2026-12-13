@@ -82,6 +82,22 @@ li{margin:.3em 0}
 .lang{position:absolute;top:12px;right:12px;z-index:2;display:flex;background:rgba(30,20,10,.55);border-radius:999px;padding:3px;backdrop-filter:blur(4px)}
 .lang button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 .9rem/1 var(--sans);cursor:pointer}
 .lang button[aria-pressed="true"]{background:#f6efe2;color:var(--brown-dk)}
+/* Pawparazzi */
+.pawz{display:grid;gap:18px;align-items:center}
+@media(min-width:700px){.pawz{grid-template-columns:1fr 1.2fr}}
+.polas{position:relative;height:230px;max-width:330px;margin:4px auto 0;width:100%}
+.pola{position:absolute;width:150px;background:#fff;padding:10px 10px 34px;border-radius:4px;box-shadow:0 8px 24px rgba(40,25,10,.18);text-align:center;font:700 .85rem/1.2 var(--sans);color:#43331f}
+.pola .ph{height:118px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;background:linear-gradient(135deg,#eef0e2,#f6efe2)}
+.pola span{position:absolute;left:0;right:0;bottom:10px}
+.pola.p1{left:4%;top:18px;transform:rotate(-8deg)}
+.pola.p2{right:4%;top:0;transform:rotate(7deg)}
+.pola.p2 .ph{background:linear-gradient(135deg,#f6e3cf,#eef0e2)}
+.pola.p3{left:50%;top:70px;transform:translateX(-50%) rotate(-1deg);z-index:1}
+.pola.p3 .ph{border:2px dashed #b9a98f;background:#fbf8f2;font-size:2.4rem;color:#8a7a62}
+.pawprints{position:absolute;inset:auto 0 -6px 0;text-align:center;letter-spacing:10px;opacity:.35;font-size:1.1rem}
+.pawz .btns{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.pawz .btn svg{width:22px;height:22px;flex:0 0 auto}
+.pawz .consent{font-size:.88rem;color:var(--muted);margin:0}
 /* sticky nav */
 .nav{position:sticky;top:0;z-index:20;background:var(--brown);box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:8px 12px;max-width:980px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
@@ -1217,7 +1233,30 @@ const GUIDE = /*GUIDE-START*/{
         "Stiltetyd is 22:00 – 06:00.",
         "Volg asseblief die huisreëls met respek.",
         "Jy is welkom om in die veld te stap en na die diere te kyk, op eie risiko. Jammer, troeteldiere mag nie saamstap nie."
-      ]
+      ],
+      "petPhotos": {
+        "heading": "Pawparazzi 📸",
+        "intro": "Geniet jou viervoetige vriend die plaaslewe? Neem 'n foto van hulle by Welverdiend en stuur dit vir ons – ons wil hulle graag op ons Facebook-blad en webwerf wys!",
+        "steps": [
+          "Neem 'n foto van jou troeteldier wat die verblyf geniet – op die stoep, op die grasperk of lekker opgekrul binne.",
+          "Stuur dit vir ons op WhatsApp met jou troeteldier se naam.",
+          "Hou ons Facebook-blad dop – jou troeteldier kan ons volgende ster wees!"
+        ],
+        "consent": "Deur 'n foto te stuur, stem jy in dat ons dit op ons Facebook-blad en webwerf mag deel. Ons gebruik net jou troeteldier se naam – laat weet ons as jy ook 'n \"shout-out\" wil hê.",
+        "waText": "Hallo! Hier is 'n foto van my troeteldier by Welverdiend 🐾 Troeteldier se naam: "
+      }
+    },
+    "petPhotos": {
+      "heading": "Pawparazzi 📸",
+      "intro": "Is your furry friend loving the farm life? Snap a photo of them at Welverdiend and send it to us – we'd love to feature them on our Facebook page and website!",
+      "steps": [
+        "Snap your pet enjoying the stay – on the stoep, on the lawn or curled up indoors.",
+        "Send it to us on WhatsApp with your pet's name.",
+        "Keep an eye on our Facebook page – your pet could be our next star!"
+      ],
+      "consent": "By sending a photo, you agree that we may share it on our Facebook page and website. We only use your pet's name – tell us if you'd like a shout-out too.",
+      "waText": "Hi! Here's a photo of my pet at Welverdiend 🐾 Pet's name: ",
+      "facebookUrl": "https://www.facebook.com/welverdiendaccommodation"
     }
   }/*GUIDE-END*/;
 
@@ -1251,7 +1290,7 @@ let LANG = pickLang();
 
 const T = {
   en: {
-    nav: ["Welcome", "Weather", "Arrival", "Wi-Fi", "Pool", "House rules", "Braai", "Food delivery", "Power", "Extras", "Appliances", "Wildlife", "Around town", "Emergency"],
+    nav: ["Welcome", "Weather", "Arrival", "Wi-Fi", "Pool", "House rules", "Braai", "Food delivery", "Power", "Extras", "Appliances", "Wildlife", "Pawparazzi", "Around town", "Emergency"],
     heroAlt: "Unit 1 at Welverdiend", directions: "Directions", call: "Call",
     eWelcome: "Welcome", eWeather: "Live forecast", hWeather: "Weather in", loading: "Loading the forecast…",
     eArrival: "Getting here", hArrival: "Arrival & check-in", cDirections: "Directions", address: "Address:",
@@ -1260,7 +1299,7 @@ const T = {
     cLockbox: "The lockbox", cIn: "In the lockbox", cBack: "At the back door", cRemote: "The two-button remote", cCheckout: "At checkout",
     eWifi: "Stay connected", network: "Network", password: "Password", copyPass: "Copy password",
     ePool: "Swimming pool", poolAlt: "The farm-style pool with its sun deck and ladder", cPoolRules: "Pool rules",
-    eRules: "Good to know", hRules: "House rules", cPets: "🐶 Pets welcome!",
+    eRules: "Good to know", hRules: "House rules", cPets: "🐶 Pets welcome!", ePaw: "Show off your pet", btnPaw: "Send us your pet's photo", btnFb: "See our Facebook page", polaYou: "Your pet here?", petLink: "📸 Send us a photo of your pet",
     eBraai: "Firewood & braai", hBraai: "Braai time", cWood: "🔥 Firewood", cTips: "Tips for a great fire",
     eFood: "Hungry?", hFood: "Food delivery", addrUse: "Address to use", copyAddr: "Copy address", driver: "Add this note for the driver", copyDriver: "Copy driver note",
     ePower: "Load-shedding", hPower: "Power interruptions", cHot: "🚿 Hot water", cEasy: "⚡ Go easy on the battery", cFlat: "🕯️ If the battery runs flat",
@@ -1280,7 +1319,7 @@ const T = {
     langLabel: "Language"
   },
   af: {
-    nav: ["Welkom", "Weer", "Aankoms", "Wi-Fi", "Swembad", "Huisreëls", "Braai", "Kos bestel", "Krag", "Ekstras", "Toestelle", "Diere", "Omgewing", "Nood"],
+    nav: ["Welkom", "Weer", "Aankoms", "Wi-Fi", "Swembad", "Huisreëls", "Braai", "Kos bestel", "Krag", "Ekstras", "Toestelle", "Diere", "Pawparazzi", "Omgewing", "Nood"],
     heroAlt: "Unit 1 op Welverdiend", directions: "Aanwysings", call: "Bel",
     eWelcome: "Welkom", eWeather: "Lewendige voorspelling", hWeather: "Die weer in", loading: "Laai die voorspelling…",
     eArrival: "Hoe om hier te kom", hArrival: "Aankoms en inteken", cDirections: "Aanwysings", address: "Adres:",
@@ -1289,7 +1328,7 @@ const T = {
     cLockbox: "Die \"Lockbox\"", cIn: "In die \"Lockbox\"", cBack: "By die agterdeur", cRemote: "Die \"remote\" met twee knoppies", cCheckout: "Wanneer jy vertrek",
     eWifi: "Bly gekoppel", network: "Netwerk", password: "Wagwoord", copyPass: "Kopieer wagwoord",
     ePool: "Swembad", poolAlt: "Die plaasstyl-swembad met sy sondek en leer", cPoolRules: "Swembadreëls",
-    eRules: "Goed om te weet", hRules: "Huisreëls", cPets: "🐶 Troeteldiere welkom!",
+    eRules: "Goed om te weet", hRules: "Huisreëls", cPets: "🐶 Troeteldiere welkom!", ePaw: "Wys jou troeteldier", btnPaw: "Stuur jou troeteldier se foto", btnFb: "Kyk na ons Facebook-blad", polaYou: "Jou troeteldier hier?", petLink: "📸 Stuur vir ons 'n foto van jou troeteldier",
     eBraai: "Braaihout en braai", hBraai: "Braaityd", cWood: "🔥 Braaihout", cTips: "Wenke vir 'n goeie vuur",
     eFood: "Honger?", hFood: "Kos bestel", addrUse: "Adres om te gebruik", copyAddr: "Kopieer adres", driver: "Voeg hierdie nota by vir die bestuurder", copyDriver: "Kopieer bestuurdernota",
     ePower: "Beurtkrag", hPower: "Kragonderbrekings", cHot: "🚿 Warm water", cEasy: "⚡ Spaar die battery", cFlat: "🕯️ As die battery pap is",
@@ -1329,7 +1368,7 @@ const icon = {
   call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>'
 };
 const copyButton = (text, label) => `<button type="button" class="btn small copy-btn" data-copy="${esc(text)}">${esc(label)}</button>`;
-const SECTION_IDS = ["welcome", "weather", "arrival", "wifi", "pool", "rules", "braai", "food", "power", "extras", "appliances", "wildlife", "around", "emergency"];
+const SECTION_IDS = ["welcome", "weather", "arrival", "wifi", "pool", "rules", "braai", "food", "power", "extras", "appliances", "wildlife", "pawparazzi", "around", "emergency"];
 
 /* ---------- page ---------- */
 function render() {
@@ -1435,7 +1474,7 @@ function render() {
   <span class="eyebrow">${esc(t.eRules)}</span>
   <h2 id="h-rules">${esc(t.hRules)}</h2>
   <div class="card"><ul>${lis(G.rules)}</ul></div>
-  ${list(G.pets).length ? `<div class="card"><h3>${esc(t.cPets)}</h3>${paras(G.pets)}</div>` : ""}
+  ${list(G.pets).length ? `<div class="card"><h3>${esc(t.cPets)}</h3>${paras(G.pets)}${G.petPhotos ? `<p style="margin:0"><a href="#pawparazzi">${esc(t.petLink)}</a></p>` : ""}</div>` : ""}
 </section>
 
 <section id="braai" aria-labelledby="h-braai">
@@ -1498,6 +1537,28 @@ function render() {
     </article>`).join("")}
   </div>
 </section>
+
+${G.petPhotos ? `<section id="pawparazzi" aria-labelledby="h-paw">
+  <span class="eyebrow">${esc(t.ePaw)}</span>
+  <h2 id="h-paw">${esc(G.petPhotos.heading)}</h2>
+  <div class="pawz">
+    <div class="polas" aria-hidden="true">
+      <div class="pola p1"><div class="ph">🐕</div><span>Welverdiend</span></div>
+      <div class="pola p2"><div class="ph">🐈</div><span>Welverdiend</span></div>
+      <div class="pola p3"><div class="ph">📷</div><span>${esc(t.polaYou)}</span></div>
+      <div class="pawprints">🐾 🐾 🐾</div>
+    </div>
+    <div>
+      <p>${esc(G.petPhotos.intro)}</p>
+      <ol class="steps">${lis(G.petPhotos.steps)}</ol>
+      <div class="btns">
+        <a class="btn wa" href="${esc(waHref + "?text=" + encodeURIComponent(G.petPhotos.waText || ""))}" target="_blank" rel="noopener">${icon.wa} ${esc(t.btnPaw)}</a>
+        ${G.petPhotos.facebookUrl ? `<a class="btn ghost" href="${esc(G.petPhotos.facebookUrl)}" target="_blank" rel="noopener">${esc(t.btnFb)}</a>` : ""}
+      </div>
+      <p class="consent">${esc(G.petPhotos.consent)}</p>
+    </div>
+  </div>
+</section>` : ""}
 
 <section id="around" aria-labelledby="h-around">
   <span class="eyebrow">${esc(t.eAround)}</span>

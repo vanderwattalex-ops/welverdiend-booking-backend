@@ -349,7 +349,7 @@ $("#pdfRemove").addEventListener("click", async () => {
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const TITLES = { unit: "Unit name & tagline", contact: "Host contact (top buttons)", location: "Location link & weather", photos: "Main photos",
   welcome: "Welcome", arrival: "Arrival & check-in", wifi: "Wi-Fi", pool: "Pool", rules: "House rules", pets: "Pets", braai: "Firewood & braai",
-  food: "Food delivery", power: "Power & load-shedding", extras: "Extras & winter", appliances: "Appliances", wildlife: "Wildlife",
+  food: "Food delivery", power: "Power & load-shedding", extras: "Extras & winter", appliances: "Appliances", wildlife: "Wildlife", petPhotos: "Pawparazzi (guests send pet photos)",
   around: "Around town (recommendations)", emergency: "Emergency numbers", footer: "Footer" };
 const LABELS = { gateName: "Gate name", heroSmall: "Hero photo (phones)", hero: "Hero photo (big screens)", og: "WhatsApp preview photo",
   mapsUrl: "Google Maps location link", weatherLat: "Weather latitude", weatherLon: "Weather longitude", weatherPlace: "Weather place name",
@@ -358,7 +358,8 @@ const LABELS = { gateName: "Gate name", heroSmall: "Hero photo (phones)", hero: 
   remoteBlue: "Blue button", remoteRed: "Red button", gateReminder: "Gate reminder", ifBatteryEmpty: "If the battery runs flat",
   hotWater: "Hot water", energyUse: "Energy use", keyNote: "Pool gate key note", driverNote: "Note for the delivery driver",
   bookHeading: "Book-direct heading", bookText: "Book-direct text", pdfUrl: "PDF link (set by the PDF upload above)", items: "Items", text: "Text",
-  lockboxSteps: "Lockbox steps", lockboxLocation: "Where the lockbox is" };
+  lockboxSteps: "Lockbox steps", lockboxLocation: "Where the lockbox is",
+  waText: "WhatsApp message the guest starts with", facebookUrl: "Facebook page link", consent: "Permission line (sharing on Facebook & website)" };
 const HINTS = { mapsUrl: "In Google Maps, drop a pin on the gate → Share → Copy link, and paste it here. Used by the Directions button and the message.",
   og: "The photo WhatsApp shows with the link. Leave empty to use the standard one.", gate: "Photo of the gate marked with the unit name. Shown in Arrival.",
   lockboxCodeNote: "The guest page is public – the real code goes only in the WhatsApp message above." };

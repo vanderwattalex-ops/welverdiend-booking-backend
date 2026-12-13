@@ -39,6 +39,18 @@ function defaultsFrom(html) {
   if (a < 0 || b < a) throw new Error("GUIDE markers missing");
   return JSON.parse(html.slice(a + START.length, b));
 }
+// A guide saved before a new section was added to the page has no data
+// for it. Copy any missing top-level section (English and Afrikaans) from
+// the page's defaults, so new sections show up without re-saving.
+function withNewSections(guide, defaults) {
+  const out = { ...guide };
+  for (const k of Object.keys(defaults)) if (k !== "af" && !(k in out)) out[k] = defaults[k];
+  if (defaults.af) {
+    out.af = { ...(out.af || {}) };
+    for (const k of Object.keys(defaults.af)) if (!(k in out.af) && !(k in guide)) out.af[k] = defaults.af[k];
+  }
+  return out;
+}
 // JSON is valid JavaScript; escaping "<" keeps "</script>" in any text from
 // closing the script tag early.
 function scriptJson(obj) {
@@ -65,8 +77,9 @@ router.get(["/unit1", "/unit2", "/unit1/", "/unit2/"], async (req, res, next) =>
   let out = html;
   try {
     const snap = await guideDoc(unit).get();
-    const guide = snap.exists ? snap.data().guide : null;
-    if (guide && typeof guide === "object") {
+    const saved = snap.exists ? snap.data().guide : null;
+    if (saved && typeof saved === "object") {
+      const guide = withNewSections(saved, defaultsFrom(html));
       const a = html.indexOf(START), b = html.indexOf(END);
       out = html.slice(0, a + START.length) + scriptJson(guide) + html.slice(b);
       const og = guide.photos && guide.photos.og;
@@ -142,7 +155,7 @@ router.get("/api/admin/guest-guide/:unit", requireAdmin, async (req, res) => {
     res.json({
       ok: true,
       defaults: defaultsFrom(html),
-      guide: saved.guide || null,
+      guide: saved.guide ? withNewSections(saved.guide, defaultsFrom(html)) : null,
       updatedAt: saved.updatedAt || null,
       pdfUrl: saved.pdfUrl || null,
       message: m.exists ? m.data() : null
