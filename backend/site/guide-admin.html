@@ -51,6 +51,8 @@ legend{font-weight:800;padding:0 6px}
 #login{max-width:420px;margin:60px auto}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#231c14;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.2s;z-index:20;pointer-events:none}
 .toast.show{opacity:1}
+.btn.star{background:#f2c14e;color:#231c14}
+.card.review{border:2px solid #f2c14e;background:#fffaf0;scroll-margin-top:80px}
 .hidden{display:none!important}
 </style>
 </head>
@@ -59,6 +61,7 @@ legend{font-weight:800;padding:0 6px}
   <h1>📖 Guest guide editor</h1>
   <div class="row">
     <select id="unit" aria-label="Unit"><option value="unit2">Unit 2</option><option value="unit1">Unit 1</option></select>
+    <a class="btn star" href="#review">⭐ Review request</a>
     <a class="btn sec" id="openGuide" href="https://welverdiendaccommodation.com/unit2" target="_blank" rel="noopener">Open guest page</a>
     <a class="btn sec" href="/admin-dashboard.html">Dashboard</a>
   </div>
@@ -98,7 +101,32 @@ legend{font-weight:800;padding:0 6px}
     </div>
   </div>
 
-  <!-- 2. PDF -->
+  <!-- 2. Google review request (same tracked links as the dashboard's Reviews tab) -->
+  <div class="card review" id="review">
+    <h2>⭐ Ask for a Google review</h2>
+    <p class="hint" style="margin-top:0">Send after check-out. Each guest gets their own tracked link to the Google review page, and it shows in the dashboard's Reviews tab (clicks, reviewed, already asked).</p>
+    <div class="grid2">
+      <div><label for="rName">Guest name</label><input type="text" id="rName" placeholder="e.g. Sarah"></div>
+      <div><label for="rPhone">Guest WhatsApp number</label><input type="tel" id="rPhone" placeholder="e.g. 082 123 4567"></div>
+    </div>
+    <p class="hint"><button class="icon" id="rFill" type="button">Use name &amp; number from the check-in message</button></p>
+    <label for="rLang">Message language</label>
+    <select id="rLang" style="font:inherit;padding:8px;border-radius:10px;min-height:44px"><option value="en">English</option><option value="af">Afrikaans</option></select>
+    <label for="rTpl">Message wording</label>
+    <p class="hint">Fill-ins: {name} (first name) and {link} (the guest's review link – keep it in).</p>
+    <textarea id="rTpl" rows="7"></textarea>
+    <label>Preview</label>
+    <div class="msg-preview" id="rPreview"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="wa" id="rMake" type="button">Create review link</button>
+      <a class="btn wa hidden" id="rWa" href="#" target="_blank" rel="noopener">Open in WhatsApp</a>
+      <button class="sec hidden" id="rCopy" type="button">Copy message</button>
+      <button class="sec" id="rSave" type="button">Save wording</button>
+    </div>
+    <p class="hint" id="rSender"></p>
+  </div>
+
+  <!-- 3. PDF -->
   <div class="card">
     <h2>📄 Full guide PDF (optional)</h2>
     <p class="hint" style="margin-top:0">Shows a "Download the full guide (PDF)" button at the bottom of the guest page. It opens in the browser. <strong>Remove the lockbox code from the PDF before uploading</strong> – anyone with the link can open it.</p>
@@ -106,7 +134,7 @@ legend{font-weight:800;padding:0 6px}
     <div class="row"><label class="btn sec" style="margin:0">Upload PDF<input type="file" id="pdfFile" accept="application/pdf" hidden></label><button class="danger" id="pdfRemove" type="button">Remove PDF</button></div>
   </div>
 
-  <!-- 3. Guide content -->
+  <!-- 4. Guide content -->
   <h2 style="margin:22px 4px 10px">✏️ Guide content</h2>
   <p class="hint" style="margin:0 4px 8px">Tap a section to edit it. Changes go live on the guest page as soon as you press <strong>Save</strong>.</p>
   <div class="row" style="margin:0 4px 12px"><label for="editLang" style="margin:0">Editing</label>
@@ -189,6 +217,7 @@ async function load() {
     $("#tpl").value = templates[msgLang];
     $("#login").classList.add("hidden"); $("#main").classList.remove("hidden"); $("#bar").classList.remove("hidden");
     renderEditor(); renderPdf(); updatePreview(); markDirty();
+    if (!rvTemplates) loadReviewSettings(); // not per unit – one Google review page for both
   } catch (err) {
     if (err.message !== "Unauthorized") { $("#main").classList.remove("hidden"); $("#editor").innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
   }
@@ -228,6 +257,71 @@ $("#copyMsg").addEventListener("click", async () => {
 $("#saveMsg").addEventListener("click", async () => {
   try { await api("PUT", `/api/admin/guest-guide/${unit}/message`, { lockboxCode: $("#code").value, template: templates.en, templateAf: templates.af }); toast("Saved"); }
   catch (err) { alert(err.message); }
+});
+
+/* ---------------- Google review request ----------------
+   Same API and settings as the dashboard's Reviews tab, so every
+   request made here shows there too (tracked /r/ link, "already asked"). */
+let rvTemplates = null, rvLang = "en", rvRequest = null;
+async function loadReviewSettings() {
+  try {
+    const d = await api("GET", "/api/admin/reviews");
+    rvTemplates = { en: d.settings.messageTemplate, af: d.settings.messageTemplateAf || d.settings.messageTemplate };
+  } catch (err) {
+    if (err.message === "Unauthorized") return;
+    rvTemplates = rvTemplates || { en: "", af: "" };
+    toast("Couldn't load the review wording");
+  }
+  $("#rTpl").value = rvTemplates[rvLang];
+  rvReset();
+}
+function rvSender() { try { return localStorage.getItem("wv-review-sender") || ""; } catch (_) { return ""; } } // shared with the dashboard
+function rvShowSender() { const s = rvSender(); $("#rSender").innerHTML = s ? `Sending as <b>${esc(s)}</b>` : ""; }
+function rvMessage() {
+  const first = $("#rName").value.trim().split(/\s+/)[0] || (rvLang === "af" ? "daar" : "there");
+  const link = rvRequest ? rvRequest.link : "https://welverdiendaccommodation.com/r/…";
+  return $("#rTpl").value.split("{name}").join(first).split("{link}").join(link);
+}
+function rvUpdate() {
+  $("#rPreview").textContent = rvMessage();
+  if (rvRequest) $("#rWa").href = "https://wa.me/" + rvRequest.contact + "?text=" + encodeURIComponent(rvMessage());
+}
+// A new name or number needs a new link; wording changes keep the link.
+function rvReset() { rvRequest = null; $("#rMake").classList.remove("hidden"); $("#rWa").classList.add("hidden"); $("#rCopy").classList.add("hidden"); rvShowSender(); rvUpdate(); }
+["rName", "rPhone"].forEach(id => $("#" + id).addEventListener("input", rvReset));
+$("#rTpl").addEventListener("input", () => { if (rvTemplates) rvTemplates[rvLang] = $("#rTpl").value; rvUpdate(); });
+$("#rLang").addEventListener("change", () => { if (rvTemplates) rvTemplates[rvLang] = $("#rTpl").value; rvLang = $("#rLang").value; $("#rTpl").value = rvTemplates ? rvTemplates[rvLang] : ""; rvUpdate(); });
+$("#rFill").addEventListener("click", () => { $("#rName").value = $("#gName").value; $("#rPhone").value = $("#gPhone").value; $("#rLang").value = msgLang; $("#rLang").dispatchEvent(new Event("change")); rvReset(); });
+async function rvCreate(force) {
+  const body = { guestName: $("#rName").value.trim(), channel: "whatsapp", contact: $("#rPhone").value, source: "guide", unitId: unit, sentBy: rvSender(), force: !!force };
+  const res = await fetch("/api/admin/review-requests", { method: "POST", headers: { "x-admin-token": token, "content-type": "application/json" }, body: JSON.stringify(body) });
+  let d = {}; try { d = await res.json(); } catch (_) {}
+  if (res.status === 401) { localStorage.removeItem(TOKEN_KEY); token = ""; return showLogin("That token was not accepted."); }
+  if (res.status === 409 && d.duplicate) {
+    const when = new Date(d.duplicate.createdAt).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
+    if (confirm(`You already asked ${d.duplicate.guestName} at this number on ${when}${d.duplicate.sentBy ? " (sent by " + d.duplicate.sentBy + ")" : ""}.\n\nAsk again anyway?`)) return rvCreate(true);
+    return;
+  }
+  if (!res.ok || d.ok === false) throw new Error(d.error || ("Error " + res.status));
+  rvRequest = d.request;
+  $("#rMake").classList.add("hidden"); $("#rWa").classList.remove("hidden"); $("#rCopy").classList.remove("hidden");
+  rvUpdate(); toast("Review link ready");
+}
+$("#rMake").addEventListener("click", async () => {
+  if (!$("#rTpl").value.includes("{link}")) return alert("The message must contain {link}, or the guest won't get the review link.");
+  if (!rvSender()) { const n = (prompt("Your name – saved on this device and shown in the Reviews tab as who sent it:", "") || "").trim(); if (n) { try { localStorage.setItem("wv-review-sender", n.slice(0, 40)); } catch (_) {} } rvShowSender(); }
+  $("#rMake").disabled = true;
+  try { await rvCreate(false); } catch (err) { alert(err.message); } finally { $("#rMake").disabled = false; }
+});
+$("#rCopy").addEventListener("click", async () => {
+  try { if (APP) APP.copyText(rvMessage()); else await navigator.clipboard.writeText(rvMessage()); toast("Copied!"); }
+  catch (_) { toast("Couldn't copy"); }
+});
+$("#rSave").addEventListener("click", async () => {
+  if (!rvTemplates) return;
+  rvTemplates[rvLang] = $("#rTpl").value;
+  try { await api("POST", "/api/admin/review-settings", { messageTemplate: rvTemplates.en, messageTemplateAf: rvTemplates.af }); toast("Saved"); }
+  catch (err) { if (err.message !== "Unauthorized") alert(err.message); }
 });
 
 /* ---------------- PDF ---------------- */

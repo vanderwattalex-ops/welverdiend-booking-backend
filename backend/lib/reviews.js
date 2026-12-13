@@ -32,6 +32,13 @@ const DEFAULT_MESSAGE_TEMPLATE =
   "If you have a minute, we'd be very grateful for a quick Google review — it really helps a small family business like ours:\n" +
   "{link}\n\n" +
   "Warm regards,\nWelverdiend Accommodation";
+// Afrikaans version, used by the guest guide editor (guide-admin.html).
+const DEFAULT_MESSAGE_TEMPLATE_AF =
+  "Hallo {name}, baie dankie dat julle by Welverdiend Accommodation gebly het! " +
+  "Ons hoop julle het die rus en die wild geniet.\n\n" +
+  "As julle 'n minuut het, sal ons baie dankbaar wees vir 'n vinnige Google-resensie – dit help 'n klein familiebesigheid soos ons regtig baie:\n" +
+  "{link}\n\n" +
+  "Vriendelike groete,\nWelverdiend Accommodation";
 
 // Only ever redirect guests to Google. The URL is typed into the
 // dashboard, but it's still checked here so the /r/ links can never be
@@ -69,11 +76,13 @@ async function getReviewSettings() {
   return {
     googleReviewUrl: saved.googleReviewUrl || DEFAULT_REVIEW_URL,
     messageTemplate: saved.messageTemplate || DEFAULT_MESSAGE_TEMPLATE,
-    defaultMessageTemplate: DEFAULT_MESSAGE_TEMPLATE
+    defaultMessageTemplate: DEFAULT_MESSAGE_TEMPLATE,
+    messageTemplateAf: saved.messageTemplateAf || DEFAULT_MESSAGE_TEMPLATE_AF,
+    defaultMessageTemplateAf: DEFAULT_MESSAGE_TEMPLATE_AF
   };
 }
 
-async function saveReviewSettings({ googleReviewUrl, messageTemplate }) {
+async function saveReviewSettings({ googleReviewUrl, messageTemplate, messageTemplateAf }) {
   const payload = {};
   if (googleReviewUrl !== undefined) {
     const url = String(googleReviewUrl).trim();
@@ -86,6 +95,11 @@ async function saveReviewSettings({ googleReviewUrl, messageTemplate }) {
     const t = String(messageTemplate).trim();
     if (t && !t.includes("{link}")) throw userError("The message must contain {link}, or guests won't get the review link.");
     payload.messageTemplate = t; // blank = fall back to the default
+  }
+  if (messageTemplateAf !== undefined) {
+    const t = String(messageTemplateAf).trim();
+    if (t && !t.includes("{link}")) throw userError("The Afrikaans message must contain {link}, or guests won't get the review link.");
+    payload.messageTemplateAf = t;
   }
   await SETTINGS_DOC.set(payload, { merge: true });
 }

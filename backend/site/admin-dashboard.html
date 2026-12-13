@@ -3874,7 +3874,7 @@
   let rvState = { requests: [], due: [], settings: null, today: "" };
   let rvModal = null; // { step, due, channel, request }
   const RV_CHANNELS = { whatsapp: "WhatsApp", sms: "SMS", email: "Email" };
-  const RV_SOURCES = { direct: "Direct booking", airbnb: "Airbnb", "booking.com": "Booking.com", lekkeslaap: "Lekkeslaap", manual: "Added by hand" };
+  const RV_SOURCES = { direct: "Direct booking", airbnb: "Airbnb", "booking.com": "Booking.com", lekkeslaap: "Lekkeslaap", manual: "Added by hand", guide: "Guest guide editor" };
   const RV_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
   function rvSource(s){ return String(s || "").split(" + ").map(x => RV_SOURCES[x] || x).join(" + "); }
