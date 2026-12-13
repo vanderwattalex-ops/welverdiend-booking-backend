@@ -162,22 +162,10 @@ let defaults = null, guide = null, savedJson = "", pdfUrl = null;
 const PUBLIC_SITE = "https://welverdiendaccommodation.com";
 const APP = window.WelverdiendApp || null; // set inside the Android admin app
 
-const DEFAULT_TEMPLATE =
-"Hi {name}! 👋 Welcome to Welverdiend {unit}.\n\n" +
-"Your guest guide (directions, Wi-Fi, pool, house rules, live weather and local tips):\n{link}\n\n" +
-"🔑 Your lockbox code: {code}\n" +
-"📍 Location: {map}\n" +
-"📶 Wi-Fi: {wifi} – password {wifipass}\n\n" +
-"Check-in: {checkin}\n" +
-"Any questions, just WhatsApp {host} on {phone}. Enjoy your stay!";
-const DEFAULT_TEMPLATE_AF =
-"Hallo {name}! 👋 Welkom by Welverdiend {unit}.\n\n" +
-"Jou gasgids (aanwysings, Wi-Fi, swembad, huisreëls, lewendige weer en plaaslike wenke):\n{link}\n\n" +
-"🔑 Jou sleutelkassie-kode: {code}\n" +
-"📍 Ligging: {map}\n" +
-"📶 Wi-Fi: {wifi} – wagwoord {wifipass}\n\n" +
-"Inteken: {checkin}\n" +
-"Enige vrae, stuur net 'n WhatsApp aan {host} by {phone}. Geniet jou verblyf!";
+// The owner's own wording (saved for Unit 2, 13 Dec 2026). The line with
+// {checkin} is left out when no check-in date is filled in.
+const DEFAULT_TEMPLATE = "Hi {name}!\n\nWelcome to Welverdiend {unit}.\nWe're so excited to host you on {checkin}!\n\nYour guest guide includes everything you need for a comfortable stay, including directions, Wi-Fi details, pool information, house rules, live weather updates and local recommendations. Please take a moment to read through the guide before check-in to familiarise yourself with the information:\n{link}\n\nYour lockbox code: {code}\n\nLocation: {map}\n\nWi-Fi: {wifi}\nPassword {wifipass}\n\nAny questions, just WhatsApp {host} on {phone}.\n\nEnjoy your stay!";
+const DEFAULT_TEMPLATE_AF = "Hallo {name}!\n\nWelkom by Welverdiend {unit}.\nOns is opgewonde om julle op {checkin} te ontvang!\n\nJou gastegids bevat alles wat jy nodig het vir ’n gemaklike verblyf, insluitend aanwysings, Wi-Fi-besonderhede, swembad-inligting, huisreëls, huidige weerstoestande en plaaslike aanbevelings. Neem asseblief ’n oomblik om die gids volledig deur te lees voor jy in-boek, sodat jy vertroud is met al die belangrike inligting:\n{link}\n\nJou \"lockbox\"-kode: {code}\n\nLigging: {map}\n\nWi-Fi: {wifi}\nWagwoord {wifipass}\n\nEnige vrae, stuur net 'n WhatsApp aan {host} by {phone}.\n\nGeniet jou verblyf!";
 let templates = { en: DEFAULT_TEMPLATE, af: DEFAULT_TEMPLATE_AF }, msgLang = "en", editLang = "en";
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
@@ -229,7 +217,12 @@ $("#unit").addEventListener("change", () => {
 
 /* ---------------- WhatsApp message ---------------- */
 function guideLink() { return PUBLIC_SITE + "/" + unit + (msgLang === "af" ? "?lang=af" : ""); }
-function fmtDate(v) { if (!v) return ""; const d = new Date(v + "T12:00:00"); return d.toLocaleDateString(msgLang === "af" ? "af-ZA" : "en-ZA", { weekday: "long", day: "numeric", month: "long" }); }
+// "Monday 14/12/2026" / "Maandag 14/12/2026"
+function fmtDate(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); if (!m) return "";
+  const day = new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString(msgLang === "af" ? "af-ZA" : "en-ZA", { weekday: "long" });
+  return day.charAt(0).toUpperCase() + day.slice(1) + " " + m[3] + "/" + m[2] + "/" + m[1];
+}
 function buildMessage() {
   const g = guide || {}, c = g.contact || {}, w = g.wifi || {};
   const vals = { name: $("#gName").value.trim() || (msgLang === "af" ? "daar" : "there"), unit: (g.unit && g.unit.name) || unit, link: guideLink(), code: $("#code").value.trim() || "____",
