@@ -203,110 +203,14 @@ footer small{opacity:.8;display:block;margin-top:14px}
    NEVER put the lockbox code in here – this page is public.
    ===================================================================== */
 const GUIDE = /*GUIDE-START*/{
-    "unit": {
-      "name": "Unit 2",
-      "gateName": "Unit 2",
-      "tagline": "Pet-friendly farm stay in Groenvlei, Bloemfontein"
-    },
-    "contact": {
-      "hostName": "Ian",
-      "whatsapp": "27791183173",
-      "phone": "0791183173",
-      "phoneDisplay": "079 118 3173"
-    },
-    "location": {
-      "address": "4 Kenilworth Road, Groenvlei, Bloemfontein",
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=4+Kenilworth+Road,+Bloemfontein,+South+Africa",
-      "weatherLat": -29.1211,
-      "weatherLon": 26.214,
-      "weatherPlace": "Bloemfontein"
-    },
-    "photos": {
-      "hero": "images/hero-1280.webp",
-      "heroSmall": "images/hero-800.webp",
-      "logo": "images/logo.webp",
-      "og": "",
-      "gate": "",
-      "pool": "images/pool.webp"
-    },
-    "welcome": {
-      "heading": "Welcome to Unit 2",
-      "text": [
-        "We're so excited to host you! This guide has everything you need to know about the house, how things work, and some helpful local info.",
-        "If you ever need help, message us any time."
-      ]
-    },
-    "arrival": {
-      "directions": [
-        "Take the turnoff at the church.",
-        "Keep left at Ebenhaeser church.",
-        "Drive past the island with the notice board.",
-        "Stop at the gate marked \"Unit 2\"."
-      ],
-      "lockboxLocation": "Your keys are in the lockbox on the palisade fence outside the gate.",
-      "lockboxCodeNote": "Your lockbox code is in your WhatsApp message.",
-      "lockboxSteps": [
-        "Pull down the black cover.",
-        "Enter the code.",
-        "Press the black button (next to the code) down."
-      ],
-      "inLockbox": [
-        "Front door key",
-        "Gate remote (single button)"
-      ],
-      "atBackDoor": [
-        "Back door key",
-        "Gate remote with two buttons"
-      ],
-      "remoteBlue": "Blue – opens the gate",
-      "remoteRed": "Red – alarm panic button (emergencies only)",
-      "gateReminder": "Please always close the gate behind you for security.",
-      "checkout": [
-        "Put the keys and the remote back in the lockbox.",
-        "If the keys and remote don't fit back in the lockbox, leave the keys inside the house and put only the remote back in the lockbox."
-      ]
-    },
-    "wifi": {
-      "network": "Welverdiend Unit 2",
-      "password": "Welverdiend#2",
-      "tip": "Trouble connecting? Unplug the router, wait 10 seconds and plug it back in. A quick reboot usually does the trick!"
-    },
-    "pool": {
-      "heading": "Cool off, farm style!",
-      "intro": [
-        "Guests are more than welcome to use our farm-style swimming pool!",
-        "When the Free State sun is blazing, climb the stairs to the sun deck, take in the big open sky, and ease down the ladder into the cool water. It's the perfect spot to wash off a hot day, read a book in the sun, or simply watch the farm go by."
-      ],
-      "request": "Just one request: leave the diving and splashing to the ducks.",
-      "rules": [
-        "No lifeguard on duty. Swim at your own risk.",
-        "Children under 18 must be supervised by an adult at all times.",
-        "The pool is for staying guests only. No day visitors.",
-        "No jumping or diving into the pool.",
-        "No running on the deck. It can be slippery when wet.",
-        "No alcohol allowed in the pool area.",
-        "No glass in the pool area. Please use plastic cups and bottles.",
-        "No food in the water.",
-        "No pets in the pool area.",
-        "Never swim alone.",
-        "No loud music. The pool is shared, so please respect other guests.",
-        "Take your rubbish with you and leave the area neat.",
-        "Close and lock the pool gate when you leave."
-      ],
-      "keyNote": "The pool gate is kept locked for safety. The pool gate key is on your house keys. Please lock the gate when you leave.",
-      "signoff": "Enjoy your swim!"
-    },
-    "rules": [
-      "Pets are welcome indoors – maximum 3 pets. Please wipe their feet if they're muddy.",
-      "Smoking and vaping outside only. Ashtrays are under the sink.",
-      "No events or parties.",
-      "Quiet hours are 22:00 – 06:00.",
-      "Please follow the house rules respectfully.",
-      "You're welcome to walk around the field to look at the animals, at your own risk. Sorry, pets may not join the field walks."
-    ],
     "pets": [
       "We love furry visitors! Please clean their paws when they've been outside – the local soil stains rugs easily."
     ],
+    "wifi": {
+      "password": "Welverdiend#2",
+      "tip": "Trouble connecting? Unplug the router, wait 10 seconds and plug it back in. A quick reboot usually does the trick!",
+      "network": "Welverdiend Unit 2"
+    },
     "braai": {
       "firewood": "For firewood, contact us for availability and pricing, or buy some at the Engen garage or Checkers nearby.",
       "tips": [
@@ -315,34 +219,41 @@ const GUIDE = /*GUIDE-START*/{
         "Pro tip: if the fire is struggling, a hairdryer for a few minutes gives it an extra boost."
       ]
     },
-    "food": {
-      "services": "Checkers Sixty60 and Uber Eats deliver here!",
-      "address": "4 Kenilworth Road, Bloemfontein",
-      "driverNote": "Next to Ebenhaeser Church, use the 3rd gate."
-    },
-    "power": {
-      "intro": "The house has solar panels and a backup battery that keep essential lights, Wi-Fi and plugs running during load-shedding.",
-      "hotWater": "The electric geyser is on a timer and switches off automatically, and a gas geyser is connected too – so you should always have hot water, even during power cuts.",
-      "energyUse": "The battery can't run high-draw appliances for long. Please avoid or limit panel heaters, the oven, hairdryers, electric blankets and other heavy-use items until mains power is back.",
-      "ifBatteryEmpty": [
-        "Two oil lamps are stored under the sink.",
-        "A battery-powered lantern is next to the kettle.",
-        "The gas hob lights without electricity.",
-        "Matches are in the drawer beside the oven."
-      ]
-    },
-    "extras": {
-      "items": [
-        "Blankets: in the bedroom cupboard, or the cupboard just outside the room.",
-        "Iron, ironing board, broom, mop and baby bath: in the bedroom cupboard.",
-        "Extra towels? Just message us!",
-        "Need the washing machine? Feel free to let us know."
+    "arrival": {
+      "inLockbox": [
+        "Front door key and dam/swimming pool key",
+        "Gate remote (single button)"
       ],
-      "winter": [
-        "Each bed has an electric blanket.",
-        "Each bedroom has a panel heater. We switch them on before you arrive so the rooms are warm and cosy.",
-        "We keep the bedroom doors closed so the heat stays in."
+      "directions": [
+        "Take the turnoff at the church.",
+        "Keep left at Ebenhaeser church.",
+        "Drive past the island with the notice board.",
+        "Stop at the gate marked \"Unit 2\"."
+      ],
+      "gateReminder": "Please always close the gate behind you for security.",
+      "lockboxCodeNote": "Your lockbox code is in your WhatsApp message.",
+      "lockboxSteps": [
+        "Pull down the black cover.",
+        "Enter the code.",
+        "Press the black button (next to the code) down."
+      ],
+      "remoteRed": "Red – alarm panic button (emergencies only)",
+      "remoteBlue": "Blue – opens the gate",
+      "atBackDoor": [
+        "Back door key",
+        "Gate remote with two buttons"
+      ],
+      "lockboxLocation": "Your keys are in the black lockbox on the palisade fence outside the gate.",
+      "checkout": [
+        "Put the keys and the remote back in the lockbox.",
+        "If the keys and remote don't fit back in the lockbox, leave the keys inside the house and put only the remote back in the lockbox."
       ]
+    },
+    "footer": {
+      "pdfUrl": "",
+      "website": "https://welverdiendaccommodation.com",
+      "bookHeading": "Book direct & save",
+      "bookText": "Loved your stay? Next time, book direct on our website for our best rate."
     },
     "appliances": [
       {
@@ -459,7 +370,7 @@ const GUIDE = /*GUIDE-START*/{
       {
         "icon": "🍟",
         "title": "Milex air fryer",
-        "photo": "images/air-fryer.webp",
+        "photo": "https://storage.googleapis.com/welverdiend-site-assets/guest-guide/unit2/5f6d18b0-0df4-42ee-be4b-0b1ec4458417.webp",
         "intro": [],
         "steps": [
           [
@@ -521,64 +432,122 @@ const GUIDE = /*GUIDE-START*/{
         ]
       }
     ],
-    "wildlife": {
-      "intro": "During your stay you may meet some of our friendly resident animals. You're welcome to walk around the field to watch them, at your own risk. Sorry, pets may not join the field walks.",
-      "animals": [
-        {
-          "name": "Ostriches",
-          "photo": "images/ostrich.webp",
-          "tag": "Our local inspectors – majestic, curious and quite inquisitive.",
-          "facts": [
-            "The fastest birds on land – up to 70 km/h.",
-            "They have the largest eyes of any land animal.",
-            "One kick can seriously injure or even kill a predator.",
-            "They can't fly, but their speed, strong legs and sharp eyesight keep them safe."
+    "pool": {
+      "request": "Just one request: leave the diving and splashing to the ducks.",
+      "keyNote": "The pool gate is kept locked for safety. The pool gate key is on your house keys. Please lock the gate when you leave.",
+      "heading": "Cool off, farm style!",
+      "intro": [
+        "Guests are more than welcome to use our farm-style swimming pool!",
+        "When the Free State sun is blazing, climb the stairs to the sun deck, take in the big open sky, and ease down the ladder into the cool water. It's the perfect spot to wash off a hot day, read a book in the sun, or simply watch the farm go by."
+      ],
+      "rules": [
+        "No lifeguard on duty. Swim at your own risk.",
+        "Children under 18 must be supervised by an adult at all times.",
+        "The pool is for staying guests only. No day visitors.",
+        "No jumping or diving into the pool.",
+        "No running on the deck. It can be slippery when wet.",
+        "No alcohol allowed in the pool area.",
+        "No glass in the pool area. Please use plastic cups and bottles.",
+        "No food in the water.",
+        "No pets in the pool area.",
+        "Never swim alone.",
+        "No loud music. The pool is shared, so please respect other guests.",
+        "Take your rubbish with you and leave the area neat.",
+        "Close and lock the pool gate when you leave."
+      ],
+      "signoff": "Enjoy your swim!"
+    },
+    "emergency": [
+      {
+        "group": "Your hosts",
+        "items": [
+          [
+            "Ian",
+            "079 118 3173"
+          ],
+          [
+            "Alex",
+            "064 067 4041"
           ]
-        },
-        {
-          "name": "Springbok",
-          "photo": "images/springbok.webp",
-          "tag": "Graceful and gentle – our most reserved residents.",
-          "facts": [
-            "South Africa's national animal and the symbol of the national rugby team.",
-            "They leap stiff-legged into the air (\"pronking\") to confuse predators or show off their fitness.",
-            "They can go a long time without drinking, getting moisture from the plants they eat.",
-            "Top speed: up to 88 km/h."
+        ]
+      },
+      {
+        "group": "Police",
+        "items": [
+          [
+            "Bainsvlei Police",
+            "051 411 2910"
+          ],
+          [
+            "National Police",
+            "10111"
           ]
-        },
-        {
-          "name": "Ducks",
-          "photo": "images/duck.webp",
-          "tag": "Quirky and fun, usually near the water. They'll tell us when it's feeding time!",
-          "facts": [
-            "There are over 120 duck species, found everywhere except Antarctica.",
-            "A gland near the tail makes oil they spread on their feathers to stay dry.",
-            "They're social and talk with a wide range of quacks and calls.",
-            "That classic waddle comes from short legs set far back on the body."
+        ]
+      },
+      {
+        "group": "Ambulance",
+        "items": [
+          [
+            "ER24 Ambulance / Medical",
+            "084 124"
+          ],
+          [
+            "Netcare Medical Ambulance",
+            "082 911"
+          ],
+          [
+            "VR Medical Ambulance",
+            "087 537 2662"
+          ],
+          [
+            "National Ambulance / Medical",
+            "051 407 6000"
+          ],
+          [
+            "National Ambulance / Medical",
+            "10177"
           ]
-        },
-        {
-          "name": "Geese",
-          "photo": "images/geese.webp",
-          "tag": "Loud but lovable – they enjoy waddling around the garden.",
-          "facts": [
-            "They form strong family bonds and often mate for life.",
-            "Excellent \"watch animals\" – they announce intruders loudly.",
-            "They've been seen mourning lost mates and remembering familiar people."
+        ]
+      },
+      {
+        "group": "Hospitals",
+        "items": [
+          [
+            "Emoya Med (nearest hospital)",
+            "051 011 4040"
+          ],
+          [
+            "Mediclinic",
+            "086 177 7884"
+          ],
+          [
+            "Life Rosepark Hospital",
+            "051 505 5111"
           ]
-        },
-        {
-          "name": "Chickens",
-          "photo": "images/chickens.webp",
-          "tag": "Busy, chatty and always hoping for a snack.",
-          "facts": [
-            "They have over 30 distinct calls, from predator warnings to calling chicks.",
-            "Mother hens talk to their chicks before they hatch – and the chicks answer from inside the egg!",
-            "They can run up to 15 km/h, especially when food is involved."
-          ]
-        }
+        ]
+      }
+    ],
+    "extras": {
+      "winter": [
+        "Each bed has an electric blanket.",
+        "Each bedroom has a panel heater. We switch them on before you arrive so the rooms are warm and cosy.",
+        "We keep the bedroom doors closed so the heat stays in."
+      ],
+      "items": [
+        "Blankets: in the bedroom cupboard, or the cupboard just outside the room.",
+        "Iron, ironing board, broom, mop and baby bath: in the bedroom cupboard.",
+        "Extra towels? Just message us!",
+        "Need the washing machine? Feel free to let us know."
       ]
     },
+    "rules": [
+      "Pets are welcome indoors – maximum 3 pets. Please wipe their feet if they're muddy.",
+      "Smoking and vaping outside only. Ashtrays are under the sink.",
+      "No events or parties.",
+      "Quiet hours are 22:00 – 06:00.",
+      "Please follow the house rules respectfully.",
+      "You're welcome to walk around the field to look at the animals, at your own risk. Sorry, pets may not join the field walks."
+    ],
     "around": [
       {
         "category": "Restaurants & cafés",
@@ -671,195 +640,239 @@ const GUIDE = /*GUIDE-START*/{
         ]
       }
     ],
-    "emergency": [
-      {
-        "group": "Your hosts",
-        "items": [
-          [
-            "Ian",
-            "079 118 3173"
-          ],
-          [
-            "Alex",
-            "064 067 4041"
+    "photos": {
+      "heroSmall": "images/hero-800.webp",
+      "og": "",
+      "pool": "images/pool.webp",
+      "logo": "images/logo.webp",
+      "hero": "images/hero-1280.webp",
+      "gate": ""
+    },
+    "food": {
+      "address": "4 Kenilworth Road, Bloemfontein",
+      "driverNote": "Next to Ebenhaeser Church, use the 3rd gate.",
+      "services": "Checkers Sixty60 and Uber Eats deliver here!"
+    },
+    "unit": {
+      "name": "Unit 2",
+      "tagline": "Pet-friendly farm stay in Groenvlei, Bloemfontein",
+      "gateName": "Unit 2"
+    },
+    "contact": {
+      "whatsapp": "27791183173",
+      "hostName": "Ian",
+      "phoneDisplay": "079 118 3173",
+      "phone": "0791183173"
+    },
+    "location": {
+      "address": "4 Kenilworth Road, Groenvlei, Bloemfontein",
+      "weatherLon": 26.214,
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=4+Kenilworth+Road,+Bloemfontein,+South+Africa",
+      "weatherPlace": "Bloemfontein",
+      "weatherLat": -29.1211
+    },
+    "power": {
+      "intro": "The house has solar panels and a backup battery that keep essential lights, Wi-Fi and plugs running during load-shedding.",
+      "ifBatteryEmpty": [
+        "Two oil lamps are stored under the sink.",
+        "A battery-powered lantern is next to the kettle.",
+        "The gas hob lights without electricity.",
+        "Matches are in the drawer beside the oven."
+      ],
+      "energyUse": "The battery can't run high-draw appliances for long. Please avoid or limit panel heaters, the oven, hairdryers, electric blankets and other heavy-use items until mains power is back.",
+      "hotWater": "The electric geyser is on a timer and switches off automatically, and a gas geyser is connected too – so you should always have hot water, even during power cuts."
+    },
+    "welcome": {
+      "heading": "Welcome to Unit 2",
+      "text": [
+        "We're so excited to host you! This guide has everything you need to know about the house, how things work, and some helpful local info.",
+        "If you ever need any assistance, please don't hesitate to get in touch with us. We're always happy to help!"
+      ]
+    },
+    "wildlife": {
+      "intro": "During your stay you may meet some of our friendly resident animals. You're welcome to walk around the field to watch them, at your own risk. Sorry, pets may not join the field walks.",
+      "animals": [
+        {
+          "name": "Ostriches",
+          "photo": "images/ostrich.webp",
+          "tag": "Our local inspectors – majestic, curious and quite inquisitive.",
+          "facts": [
+            "The fastest birds on land – up to 70 km/h.",
+            "They have the largest eyes of any land animal.",
+            "One kick can seriously injure or even kill a predator.",
+            "They can't fly, but their speed, strong legs and sharp eyesight keep them safe."
           ]
-        ]
-      },
-      {
-        "group": "Police",
-        "items": [
-          [
-            "Bainsvlei Police",
-            "051 411 2910"
-          ],
-          [
-            "National Police",
-            "10111"
+        },
+        {
+          "name": "Springbok",
+          "photo": "images/springbok.webp",
+          "tag": "Graceful and gentle – our most reserved residents.",
+          "facts": [
+            "South Africa's national animal and the symbol of the national rugby team.",
+            "They leap stiff-legged into the air (\"pronking\") to confuse predators or show off their fitness.",
+            "They can go a long time without drinking, getting moisture from the plants they eat.",
+            "Top speed: up to 88 km/h."
           ]
-        ]
-      },
-      {
-        "group": "Ambulance",
-        "items": [
-          [
-            "ER24 Ambulance / Medical",
-            "084 124"
-          ],
-          [
-            "Netcare Medical Ambulance",
-            "082 911"
-          ],
-          [
-            "VR Medical Ambulance",
-            "087 537 2662"
-          ],
-          [
-            "National Ambulance / Medical",
-            "051 407 6000"
-          ],
-          [
-            "National Ambulance / Medical",
-            "10177"
+        },
+        {
+          "name": "Ducks",
+          "photo": "images/duck.webp",
+          "tag": "Quirky and fun, usually near the water. They'll tell us when it's feeding time!",
+          "facts": [
+            "There are over 120 duck species, found everywhere except Antarctica.",
+            "A gland near the tail makes oil they spread on their feathers to stay dry.",
+            "They're social and talk with a wide range of quacks and calls.",
+            "That classic waddle comes from short legs set far back on the body."
           ]
-        ]
-      },
-      {
-        "group": "Hospitals",
-        "items": [
-          [
-            "Emoya Med (nearest hospital)",
-            "051 011 4040"
-          ],
-          [
-            "Mediclinic",
-            "086 177 7884"
-          ],
-          [
-            "Life Rosepark Hospital",
-            "051 505 5111"
+        },
+        {
+          "name": "Chickens",
+          "photo": "images/chickens.webp",
+          "tag": "Busy, chatty and always hoping for a snack.",
+          "facts": [
+            "They have over 30 distinct calls, from predator warnings to calling chicks.",
+            "Mother hens talk to their chicks before they hatch – and the chicks answer from inside the egg!",
+            "They can run up to 15 km/h, especially when food is involved."
           ]
-        ]
-      }
-    ],
-    "footer": {
-      "bookHeading": "Book direct & save",
-      "bookText": "Loved your stay? Next time, book direct on our website for our best rate.",
-      "website": "https://welverdiendaccommodation.com",
-      "pdfUrl": ""
+        }
+      ]
     },
     "af": {
-      "unit": {
-        "tagline": "Troeteldiervriendelike plaasverblyf in Groenvlei, Bloemfontein"
+      "footer": {
+        "bookHeading": "Bespreek direk en spaar",
+        "bookText": "Het jy jou verblyf geniet? Bespreek volgende keer direk op ons webwerf vir ons beste prys."
       },
-      "welcome": {
-        "heading": "Welkom by Unit 2",
-        "text": [
-          "Ons is so bly om jou te ontvang! Hierdie gids het alles wat jy oor die huis moet weet, hoe dinge werk, en nuttige plaaslike inligting.",
-          "As jy ooit hulp nodig het, stuur gerus enige tyd vir ons 'n boodskap."
-        ]
-      },
-      "arrival": {
-        "directions": [
-          "Draai af by die kerk.",
-          "Hou links by Ebenhaeser-kerk.",
-          "Ry verby die eiland met die kennisgewingbord.",
-          "Stop by die hek gemerk \"Unit 2\"."
-        ],
-        "lockboxLocation": "Jou sleutels is in die sleutelkassie op die palisadeheining buite die hek.",
-        "lockboxCodeNote": "Jou sleutelkassie-kode is in jou WhatsApp-boodskap.",
-        "lockboxSteps": [
-          "Trek die swart deksel af.",
-          "Sleutel die kode in.",
-          "Druk die swart knoppie (langs die kode) af."
-        ],
-        "inLockbox": [
-          "Voordeursleutel",
-          "Hekafstandbeheer (een knoppie)"
-        ],
-        "atBackDoor": [
-          "Agterdeursleutel",
-          "Hekafstandbeheer met twee knoppies"
-        ],
-        "remoteBlue": "Blou – maak die hek oop",
-        "remoteRed": "Rooi – alarm-paniekknoppie (slegs vir noodgevalle)",
-        "gateReminder": "Maak asseblief altyd die hek agter jou toe vir veiligheid.",
-        "checkout": [
-          "Sit die sleutels en die afstandbeheer terug in die sleutelkassie.",
-          "As die sleutels en afstandbeheer nie terug in die sleutelkassie pas nie, los die sleutels binne in die huis en sit net die afstandbeheer terug in die sleutelkassie."
-        ]
-      },
-      "wifi": {
-        "tip": "Sukkel jy om te koppel? Trek die router se prop uit, wag 10 sekondes en prop dit weer in. 'n Vinnige herbegin werk gewoonlik!"
-      },
-      "pool": {
-        "heading": "Koel af, plaasstyl!",
-        "intro": [
-          "Gaste is meer as welkom om ons plaasstyl-swembad te gebruik!",
-          "Wanneer die Vrystaatse son brand, klim die trappe na die sondek, geniet die groot oop lug, en sak met die leer af in die koel water. Dis die perfekte plek om 'n warm dag af te spoel, 'n boek in die son te lees, of net die plaaslewe te geniet."
-        ],
-        "request": "Net een versoek: los die duik en spat vir die eende.",
-        "rules": [
-          "Geen strandwag aan diens nie. Swem op eie risiko.",
-          "Kinders onder 18 moet te alle tye deur 'n volwassene toegesien word.",
-          "Die swembad is slegs vir gaste wat hier bly. Geen dagbesoekers nie.",
-          "Moenie in die swembad spring of duik nie.",
-          "Moenie op die dek hardloop nie. Dit kan glad wees as dit nat is.",
-          "Geen alkohol in die swembadarea nie.",
-          "Geen glas in die swembadarea nie. Gebruik asseblief plastiekbekers en -bottels.",
-          "Geen kos in die water nie.",
-          "Geen troeteldiere in die swembadarea nie.",
-          "Moet nooit alleen swem nie.",
-          "Geen harde musiek nie. Die swembad word gedeel, so respekteer asseblief ander gaste.",
-          "Neem jou rommel saam en los die area netjies.",
-          "Maak die swembadhek toe en sluit dit wanneer jy loop."
-        ],
-        "keyNote": "Die swembadhek word vir veiligheid gesluit gehou. Die swembadhek se sleutel is aan jou huissleutels. Sluit asseblief die hek wanneer jy loop.",
-        "signoff": "Geniet jou swem!"
-      },
-      "rules": [
-        "Troeteldiere is binne welkom – hoogstens 3 troeteldiere. Vee asseblief hul pote af as dit modderig is.",
-        "Rook en vape slegs buite. Asbakke is onder die wasbak.",
-        "Geen funksies of partytjies nie.",
-        "Stiltetyd is 22:00 – 06:00.",
-        "Volg asseblief die huisreëls met respek.",
-        "Jy is welkom om om die veld te stap en na die diere te kyk, op eie risiko. Jammer, troeteldiere mag nie saamstap nie."
+      "emergency": [
+        {
+          "group": "Jou gashere",
+          "items": [
+            [
+              "Ian",
+              "079 118 3173"
+            ],
+            [
+              "Alex",
+              "064 067 4041"
+            ]
+          ]
+        },
+        {
+          "group": "Polisie",
+          "items": [
+            [
+              "Bainsvlei-polisie",
+              "051 411 2910"
+            ],
+            [
+              "Nasionale polisie",
+              "10111"
+            ]
+          ]
+        },
+        {
+          "group": "Ambulans",
+          "items": [
+            [
+              "ER24 Ambulans / Medies",
+              "084 124"
+            ],
+            [
+              "Netcare Mediese Ambulans",
+              "082 911"
+            ],
+            [
+              "VR Mediese Ambulans",
+              "087 537 2662"
+            ],
+            [
+              "Nasionale Ambulans / Medies",
+              "051 407 6000"
+            ],
+            [
+              "Nasionale Ambulans / Medies",
+              "10177"
+            ]
+          ]
+        },
+        {
+          "group": "Hospitale",
+          "items": [
+            [
+              "Emoya Med (naaste hospitaal)",
+              "051 011 4040"
+            ],
+            [
+              "Mediclinic",
+              "086 177 7884"
+            ],
+            [
+              "Life Rosepark-hospitaal",
+              "051 505 5111"
+            ]
+          ]
+        }
       ],
-      "pets": [
-        "Ons is mal oor harige besoekers! Maak asseblief hul pote skoon wanneer hulle buite was – die grond hier vlek matte maklik."
-      ],
-      "braai": {
-        "firewood": "Vir braaihout, kontak ons vir beskikbaarheid en pryse, of koop by die Engen-vulstasie of Checkers naby.",
-        "tips": [
-          "Pak groter stompe onder, dan kleiner aanmaakhout, met vuurmakers of opgefrommelde papier bo-op. Steek dit bo aan die brand vir 'n skoner, doeltreffender vuur.",
-          "Los spasie vir lugvloei. Moenie die hout te styf pak nie – 'n vuur het goeie lugvloei nodig om lekker te brand.",
-          "Wenk: as die vuur sukkel, gee 'n haardroër vir 'n paar minute dit 'n ekstra hupstoot."
-        ]
-      },
-      "food": {
-        "services": "Checkers Sixty60 en Uber Eats lewer hier af!"
-      },
-      "power": {
-        "intro": "Die huis het sonpanele en 'n rugsteunbattery wat noodsaaklike ligte, Wi-Fi en kragproppe aan die gang hou tydens beurtkrag.",
-        "hotWater": "Die elektriese geiser is op 'n tydskakelaar en skakel outomaties af, en daar is ook 'n gasgeiser gekoppel – so jy behoort altyd warm water te hê, selfs tydens kragonderbrekings.",
-        "energyUse": "Die battery kan nie toestelle wat baie krag trek lank aan die gang hou nie. Vermy of beperk asseblief paneelverwarmers, die oond, haardroërs, elektriese komberse en ander swaar verbruikers totdat die hoofkrag terug is.",
-        "ifBatteryEmpty": [
-          "Twee olielampe word onder die wasbak gebêre.",
-          "'n Battery-lantern staan langs die ketel.",
-          "Die gaskoolplaat brand sonder elektrisiteit.",
-          "Vuurhoutjies is in die laai langs die oond."
-        ]
-      },
       "extras": {
+        "winter": [
+          "Elke bed het 'n elektriese kombers.",
+          "Elke slaapkamer het 'n paneelverwarmer. Ons skakel dit aan voor jy aankom sodat die kamers warm en gesellig is.",
+          "Ons hou die slaapkamerdeure toe sodat die hitte binne bly."
+        ],
         "items": [
           "Komberse: in die slaapkamerkas, of die kas net buite die kamer.",
           "Strykyster, strykplank, besem, mop en bababad: in die slaapkamerkas.",
           "Ekstra handdoeke? Stuur net vir ons 'n boodskap!",
           "Wil jy die wasmasjien gebruik? Laat weet ons gerus."
+        ]
+      },
+      "food": {
+        "services": "Checkers Sixty60 en Uber Eats lewer hier af!"
+      },
+      "unit": {
+        "tagline": "Troeteldiervriendelike plaasverblyf in Groenvlei, Bloemfontein"
+      },
+      "pets": [
+        "Ons is mal oor diere besoekers! Maak asseblief hul pote skoon wanneer hulle buite was – die grond hier vlek matte maklik."
+      ],
+      "wifi": {
+        "tip": "Sukkel jy om te \"connect\"? Trek die router se prop uit, wag 10 sekondes en prop dit weer in. 'n Vinnige \"reset\" werk gewoonlik!"
+      },
+      "braai": {
+        "firewood": "Vir braaihout, kontak ons vir beskikbaarheid en pryse, of koop by die Engen-vulstasie of Checkers naby.",
+        "tips": [
+          "Pak groter stompe onder, dan kleiner houtjies, met blits of opgefrommelde papier bo-op. Steek dit bo aan die brand vir 'n skoner, doeltreffender vuur.",
+          "Los spasie vir lugvloei. Moenie die hout te styf pak nie – 'n vuur het goeie lugvloei nodig om lekker te brand.",
+          "Wenk: as die vuur sukkel, gebruik 'n haardroër vir 'n paar minute, dit gee 'n lekker ekstra hupstoot."
+        ]
+      },
+      "arrival": {
+        "gateReminder": "Maak asseblief altyd die hek agter jou toe vir veiligheid.",
+        "remoteRed": "Rooi – alarm-paniekknoppie (slegs vir noodgevalle)",
+        "remoteBlue": "Blou – maak die hek oop",
+        "inLockbox": [
+          "Voordeursleutel en dam/swembadsleutel",
+          "\"Remote\" (een knoppie)"
         ],
-        "winter": [
-          "Elke bed het 'n elektriese kombers.",
-          "Elke slaapkamer het 'n paneelverwarmer. Ons skakel dit aan voor jy aankom sodat die kamers warm en gesellig is.",
-          "Ons hou die slaapkamerdeure toe sodat die hitte binne bly."
+        "directions": [
+          "Draai af by die kerk.",
+          "Hou links verby Ebenhaeser kerk.",
+          "Ry verby die eiland met die kennisgewingbord.",
+          "Stop by die hek gemerk \"Unit 2\"."
+        ],
+        "lockboxCodeNote": "Jou \"Lockbox\" kode is in jou WhatsApp-boodskap.",
+        "lockboxSteps": [
+          "Trek die swart deksel af.",
+          "Sleutel die kode in.",
+          "Druk die swart knoppie (langs die kodes) af."
+        ],
+        "atBackDoor": [
+          "Agterdeursleutel",
+          "\"Remote\" met twee knoppies"
+        ],
+        "lockboxLocation": "Jou sleutels is in die \"Lockbox\" op die heining buite die hek.",
+        "checkout": [
+          "Sit die sleutels en die \"remote\" terug in die \"lockbox\".",
+          "As die sleutels en \"remote\" nie terug in die \"lockbox\" pas nie, los die sleutels binne in die huis en sit net die \"remote\" terug in die \"lockbox\"."
         ]
       },
       "appliances": [
@@ -867,7 +880,7 @@ const GUIDE = /*GUIDE-START*/{
           "title": "Slim-TV en stroming (Hisense VIDAA)",
           "intro": [
             "Slim-TV met stroomtoepassings (Netflix, YouTube en meer). Teken gerus by jou eie profiel aan.",
-            "Vergeet om af te teken? Geen probleem nie – ons verwyder dit voor die volgende gas."
+            "Vergeet om uit te teken? Geen probleem nie – ons verwyder dit voor die volgende gas."
           ],
           "steps": [
             [
@@ -887,8 +900,8 @@ const GUIDE = /*GUIDE-START*/{
               "Druk INPUT om bronne te wissel (HDMI, ens.)."
             ],
             [
-              "Toepassings",
-              "Vinnige toegang met die toepassingknoppies (Netflix, YouTube, Prime Video, ens.)."
+              "Apps",
+              "Vinnige toegang met die App-knoppies (Netflix, YouTube, Prime Video, ens.)."
             ],
             [
               "Tuis",
@@ -906,7 +919,7 @@ const GUIDE = /*GUIDE-START*/{
             ],
             [
               "Voeg koffie by",
-              "Sit 'n koffiefilter in die mandjie en voeg gemaalde koffie by."
+              "Voeg gemaalde koffie by."
             ],
             [
               "Skakel aan",
@@ -1029,57 +1042,40 @@ const GUIDE = /*GUIDE-START*/{
           ]
         }
       ],
-      "wildlife": {
-        "intro": "Tydens jou verblyf ontmoet jy dalk van ons vriendelike inwonende diere. Jy is welkom om om die veld te stap en na hulle te kyk, op eie risiko. Jammer, troeteldiere mag nie saamstap nie.",
-        "animals": [
-          {
-            "name": "Volstruise",
-            "tag": "Ons plaaslike inspekteurs – statig, nuuskierig en baie weetgierig.",
-            "facts": [
-              "Die vinnigste voëls op land – tot 70 km/h.",
-              "Hulle het die grootste oë van enige landdier.",
-              "Een skop kan 'n roofdier ernstig beseer of selfs doodmaak.",
-              "Hulle kan nie vlieg nie, maar hul spoed, sterk bene en skerp sig hou hulle veilig."
-            ]
-          },
-          {
-            "name": "Springbokke",
-            "tag": "Grasieus en sag – ons mees terughoudende inwoners.",
-            "facts": [
-              "Suid-Afrika se nasionale dier en die simbool van die nasionale rugbyspan.",
-              "Hulle spring met stywe bene in die lug (\"pronk\") om roofdiere te verwar of hul fiksheid te wys.",
-              "Hulle kan lank sonder drink klaarkom en kry vog uit die plante wat hulle eet.",
-              "Topspoed: tot 88 km/h."
-            ]
-          },
-          {
-            "name": "Eende",
-            "tag": "Snaaks en vol pret, gewoonlik naby die water. Hulle laat ons weet wanneer dit voertyd is!",
-            "facts": [
-              "Daar is meer as 120 eendspesies, oral behalwe Antarktika.",
-              "'n Klier naby die stert maak olie wat hulle oor hul vere smeer om droog te bly.",
-              "Hulle is sosiaal en praat met 'n wye reeks kwaak- en roepgeluide.",
-              "Daardie klassieke waggel kom van kort bene wat ver agter aan die lyf sit."
-            ]
-          },
-          {
-            "name": "Ganse",
-            "tag": "Raserig maar lieflik – hulle waggel graag in die tuin rond.",
-            "facts": [
-              "Hulle vorm sterk familiebande en paar dikwels lewenslank.",
-              "Uitstekende \"wagdiere\" – hulle kondig indringers hard aan.",
-              "Hulle is al gesien hoe hulle oor verlore maats treur en bekende mense onthou."
-            ]
-          },
-          {
-            "name": "Hoenders",
-            "tag": "Besig, babbelsiek en altyd op soek na 'n peuselhappie.",
-            "facts": [
-              "Hulle het meer as 30 verskillende roepe, van waarskuwings oor roofdiere tot die roep van kuikens.",
-              "Henne praat met hul kuikens nog voor hulle uitbroei – en die kuikens antwoord van binne die eier!",
-              "Hulle kan tot 15 km/h hardloop, veral as daar kos betrokke is."
-            ]
-          }
+      "pool": {
+        "request": "Net een versoek: los die duik en spat vir die eende.",
+        "keyNote": "Die swembadhek word vir veiligheid gesluit gehou. Die swembadhek se sleutel is aan jou huissleutels. Sluit asseblief die hek wanneer jy loop.",
+        "heading": "Koel af, plaasstyl!",
+        "signoff": "Geniet jou swem!",
+        "intro": [
+          "Gaste is meer as welkom om ons plaasstyl-swembad te gebruik!",
+          "Wanneer die Vrystaatse son brand, klim die trappe na die sondek, geniet die groot oop lug, en sak met die leer af in die koel water. Dis die perfekte plek om op 'n warm dag af te spoel, 'n boek in die son te lees, of net die plaaslewe te geniet."
+        ],
+        "rules": [
+          "Geen lewensredder aan diens nie. Swem op eie risiko.",
+          "Kinders onder 18 moet te alle tye deur 'n volwassene toegesien word.",
+          "Die swembad is slegs vir gaste wat hier bly. Geen dagbesoekers nie.",
+          "Moenie in die swembad spring of duik nie.",
+          "Moenie op die dek hardloop nie. Dit kan glad wees as dit nat is.",
+          "Geen alkohol in die swembadarea nie.",
+          "Geen glas in die swembadarea nie. Gebruik asseblief plastiekbekers en -bottels.",
+          "Geen kos in die water nie.",
+          "Geen troeteldiere in die swembadarea nie.",
+          "Moet nooit alleen swem nie.",
+          "Geen harde musiek nie. Die swembad word gedeel, so respekteer asseblief ander gaste.",
+          "Neem jou rommel saam en los die area netjies.",
+          "Maak die swembadhek toe en sluit dit wanneer jy loop."
+        ]
+      },
+      "power": {
+        "energyUse": "Die battery kan nie toestelle wat baie krag trek lank aan die gang hou nie. Vermy of beperk asseblief paneelverwarmers, die oond, haardroërs, elektriese komberse en ander swaar verbruikers totdat die hoofkrag terug is.",
+        "hotWater": "Die elektriese geiser is op 'n tydskakelaar en skakel outomaties af, en daar is ook 'n gasgeiser gekoppel – so jy behoort altyd warm water te hê, selfs tydens kragonderbrekings.",
+        "intro": "Die huis het sonpanele en 'n battery wat noodsaaklike ligte, Wi-Fi en kragproppe aan die gang hou tydens beurtkrag.",
+        "ifBatteryEmpty": [
+          "Twee olielampe word onder die wasbak gebêre.",
+          "'n Battery-lantern staan langs die ketel.",
+          "Die gasplaat brand sonder elektrisiteit.",
+          "Vuurhoutjies is in die laai langs die oond."
         ]
       },
       "around": [
@@ -1108,7 +1104,7 @@ const GUIDE = /*GUIDE-START*/{
             ],
             [
               "Airborne Café",
-              "Troeteldier- en gesinsvriendelik, met lewendige vermaak en valskermspring naby (New Tempe-lughawe)."
+              "Troeteldier- en gesinsvriendelik, met lewendige vermaak en valskermspring naby (Tempe-lughawe)."
             ]
           ]
         },
@@ -1169,80 +1165,65 @@ const GUIDE = /*GUIDE-START*/{
           ]
         }
       ],
-      "emergency": [
-        {
-          "group": "Jou gashere",
-          "items": [
-            [
-              "Ian",
-              "079 118 3173"
-            ],
-            [
-              "Alex",
-              "064 067 4041"
+      "wildlife": {
+        "intro": "Tydens jou verblyf ontmoet jy dalk van ons vriendelike inwonende diere. Jy is welkom om om die veld te stap en na hulle te kyk, op eie risiko. Jammer, troeteldiere mag nie saamstap nie.",
+        "animals": [
+          {
+            "name": "Volstruise",
+            "tag": "Ons plaaslike inspekteurs – statig, nuuskierig en baie nuuskierig.",
+            "facts": [
+              "Die vinnigste voëls op land – tot 70 km/h.",
+              "Hulle het die grootste oë van enige landdier.",
+              "Een skop kan 'n roofdier ernstig beseer of selfs doodmaak.",
+              "Hulle kan nie vlieg nie, maar hul spoed, sterk bene en skerp sig hou hulle veilig."
             ]
-          ]
-        },
-        {
-          "group": "Polisie",
-          "items": [
-            [
-              "Bainsvlei-polisie",
-              "051 411 2910"
-            ],
-            [
-              "Nasionale polisie",
-              "10111"
+          },
+          {
+            "name": "Springbokke",
+            "tag": "Grasieus en sag – ons mees terughoudende inwoners.",
+            "facts": [
+              "Suid-Afrika se nasionale dier en die simbool van die nasionale rugbyspan.",
+              "Hulle spring met stywe bene in die lug (\"pronk\") om roofdiere te verwar of hul fiksheid te wys.",
+              "Hulle kan lank sonder water klaarkom en kry vog uit die plante wat hulle eet.",
+              "Topspoed: tot 88 km/h."
             ]
-          ]
-        },
-        {
-          "group": "Ambulans",
-          "items": [
-            [
-              "ER24 Ambulans / Medies",
-              "084 124"
-            ],
-            [
-              "Netcare Mediese Ambulans",
-              "082 911"
-            ],
-            [
-              "VR Mediese Ambulans",
-              "087 537 2662"
-            ],
-            [
-              "Nasionale Ambulans / Medies",
-              "051 407 6000"
-            ],
-            [
-              "Nasionale Ambulans / Medies",
-              "10177"
+          },
+          {
+            "name": "Eende",
+            "tag": "Snaaks en vol pret, gewoonlik naby die water. Hulle laat ons weet wanneer dit voertyd is!",
+            "facts": [
+              "Daar is meer as 120 eendspesies, oral behalwe Antarktika.",
+              "'n Klier naby die stert maak olie wat hulle oor hul vere smeer om droog te bly.",
+              "Hulle is sosiaal en praat met 'n wye reeks kwaak- en roepgeluide.",
+              "Daardie klassieke waggel kom van kort bene wat ver agter aan die lyf sit."
             ]
-          ]
-        },
-        {
-          "group": "Hospitale",
-          "items": [
-            [
-              "Emoya Med (naaste hospitaal)",
-              "051 011 4040"
-            ],
-            [
-              "Mediclinic",
-              "086 177 7884"
-            ],
-            [
-              "Life Rosepark-hospitaal",
-              "051 505 5111"
+          },
+          {
+            "name": "Hoenders",
+            "tag": "Besig, babbelsiek en altyd op soek na 'n peuselhappie.",
+            "facts": [
+              "Hulle het meer as 30 verskillende roepe, van waarskuwings oor roofdiere tot die roep van kuikens.",
+              "Henne praat met hul kuikens nog voor hulle uitbroei – en die kuikens antwoord van binne die eier!",
+              "Hulle kan tot 15 km/h hardloop, veral as daar kos betrokke is."
             ]
-          ]
-        }
-      ],
-      "footer": {
-        "bookHeading": "Bespreek direk en spaar",
-        "bookText": "Het jy jou verblyf geniet? Bespreek volgende keer direk op ons webwerf vir ons beste prys."
-      }
+          }
+        ]
+      },
+      "welcome": {
+        "heading": "Welkom by Unit 2",
+        "text": [
+          "Ons is opgewonde om julle te verwelkom! Hierdie gids het alles wat jy oor die huis moet weet, hoe dinge werk, en nuttige plaaslike inligting.",
+          "As jy ooit hulp nodig het, stuur gerus vir ons 'n boodskap."
+        ]
+      },
+      "rules": [
+        "Troeteldiere is binne die huis welkom – maksimum 3 troeteldiere. Vee asseblief hul pote af as dit modderig is.",
+        "Rook en vape slegs buite. Asbakkies is onder die wasbak.",
+        "Geen funksies of partytjies nie.",
+        "Stiltetyd is 22:00 – 06:00.",
+        "Volg asseblief die huisreëls met respek.",
+        "Jy is welkom om in die veld te stap en na die diere te kyk, op eie risiko. Jammer, troeteldiere mag nie saamstap nie."
+      ]
     }
   }/*GUIDE-END*/;
 
@@ -1310,8 +1291,8 @@ const T = {
     eWelcome: "Welkom", eWeather: "Lewendige voorspelling", hWeather: "Die weer in", loading: "Laai die voorspelling…",
     eArrival: "Hoe om hier te kom", hArrival: "Aankoms en inteken", cDirections: "Aanwysings", address: "Adres:",
     openMaps: "Maak ligging in Google Maps oop", copyLoc: "Kopieer liggingskakel",
-    gateCap: g => `Soek die hek gemerk “${g}”. Die sleutelkassie is op die palisadeheining buite die hek.`,
-    cLockbox: "Die sleutelkassie", cIn: "In die sleutelkassie", cBack: "By die agterdeur", cRemote: "Die afstandbeheer met twee knoppies", cCheckout: "Wanneer jy vertrek",
+    gateCap: g => `Soek die hek gemerk “${g}”. Die "Lockbox" is op die heining buite die hek.`,
+    cLockbox: "Die \"Lockbox\"", cIn: "In die \"Lockbox\"", cBack: "By die agterdeur", cRemote: "Die \"remote\" met twee knoppies", cCheckout: "Wanneer jy vertrek",
     eWifi: "Bly gekoppel", network: "Netwerk", password: "Wagwoord", copyPass: "Kopieer wagwoord",
     ePool: "Swembad", poolAlt: "Die plaasstyl-swembad met sy sondek en leer", cPoolRules: "Swembadreëls",
     eRules: "Goed om te weet", hRules: "Huisreëls", cPets: "🐶 Troeteldiere welkom!",
@@ -1420,7 +1401,7 @@ function render() {
   </div>
   <div class="two">
     <div class="card"><h3>${esc(t.cIn)}</h3><ul>${lis(A.inLockbox)}</ul></div>
-    <div class="card"><h3>${esc(t.cBack)}</h3><ul>${lis(A.atBackDoor)}</ul></div>
+    ${(A.atBackDoor || []).length ? `<div class="card"><h3>${esc(t.cBack)}</h3><ul>${lis(A.atBackDoor)}</ul></div>` : ""}
   </div>
   <div class="card">
     <h3>${esc(t.cRemote)}</h3>
