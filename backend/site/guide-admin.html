@@ -343,7 +343,8 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const TITLES = { unit: "Unit name & tagline", contact: "Host contact (top buttons)", location: "Location link & weather", photos: "Main photos",
   welcome: "Welcome", arrival: "Arrival & check-in", wifi: "Wi-Fi", pool: "Pool", rules: "House rules", pets: "Pets", braai: "Firewood & braai",
   food: "Food delivery", power: "Power & load-shedding", extras: "Extras & winter", appliances: "Appliances", wildlife: "Wildlife", petPhotos: "Pawparazzi (guests send pet photos)",
-  around: "Around town (recommendations)", emergency: "Emergency numbers", footer: "Footer" };
+  around: "Around town (recommendations)", emergency: "Emergency numbers", footer: "Footer",
+  labels: "Headings, buttons & labels (all the other text on the page)" };
 const LABELS = { gateName: "Gate name", heroSmall: "Hero photo (phones)", hero: "Hero photo (big screens)", og: "WhatsApp preview photo",
   mapsUrl: "Google Maps location link", weatherLat: "Weather latitude", weatherLon: "Weather longitude", weatherPlace: "Weather place name",
   whatsapp: "WhatsApp number (international, e.g. 27791183173)", phone: "Phone number for the Call button", phoneDisplay: "Phone number as shown",
@@ -352,7 +353,7 @@ const LABELS = { gateName: "Gate name", heroSmall: "Hero photo (phones)", hero: 
   hotWater: "Hot water", energyUse: "Energy use", keyNote: "Pool gate key note", driverNote: "Note for the delivery driver",
   bookHeading: "Book-direct heading", bookText: "Book-direct text", pdfUrl: "PDF link (set by the PDF upload above)", items: "Items", text: "Text",
   lockboxSteps: "Lockbox steps", lockboxLocation: "Where the lockbox is",
-  waText: "WhatsApp message the guest starts with", facebookUrl: "Facebook page link", consent: "Permission line (sharing on Facebook & website)" };
+  nav: "Menu buttons along the top (keep them in the same order and number)", waText: "WhatsApp message the guest starts with", facebookUrl: "Facebook page link", consent: "Permission line (sharing on Facebook & website)" };
 const HINTS = { mapsUrl: "In Google Maps, drop a pin on the gate → Share → Copy link, and paste it here. Used by the Directions button and the message.",
   og: "The photo WhatsApp shows with the link. Leave empty to use the standard one.", gate: "Photo of the gate marked with the unit name. Shown in Arrival.",
   lockboxCodeNote: "The guest page is public – the real code goes only in the WhatsApp message above." };
@@ -376,7 +377,11 @@ function photoSrc(v) { return /^images\//.test(v) ? "/" + unit + "/" + v : v; }
 
 function field(path, key, value) {
   const id = "f_" + path.join("_");
-  const label = `<label for="${id}">${esc(human(key))}</label>${HINTS[key] ? `<p class="hint">${esc(HINTS[key])}</p>` : ""}`;
+  // Page labels are named by their original English text, so you can tell which is which.
+  const isLabel = (path[0] === "labels" || path[1] === "labels") && path.length <= (path[0] === "af" ? 3 : 2) && defaults && defaults.labels && typeof defaults.labels[key] === "string";
+  const name = isLabel ? "Page text: “" + defaults.labels[key].replace("{gate}", "…") + "”" : human(key);
+  const hint = isLabel ? (key === "gateCap" ? "Shown under the gate photo. {gate} is replaced by the gate name." : "") : (HINTS[key] || "");
+  const label = `<label for="${id}">${esc(name)}</label>${hint ? `<p class="hint">${esc(hint)}</p>` : ""}`;
   if (key in PHOTO_KEYS && typeof value === "string") {
     return `<div data-photo="${esc(JSON.stringify(path))}">${label.replace(`for="${id}"`, "")}
       <div class="photo">${value ? `<img src="${esc(photoSrc(value))}" alt="">` : `<div class="empty">No photo</div>`}
