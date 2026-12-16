@@ -223,12 +223,12 @@ const GUIDE = /*GUIDE-START*/{
       "We love furry visitors! Please clean their paws when they've been outside – the local soil stains rugs easily."
     ],
     "wifi": {
-      "password": "Welverdiend#01",
+      "password": "Welverdiend#1",
       "tip": "Trouble connecting? Unplug the router, wait 10 seconds and plug it back in. A quick reboot usually does the trick!",
-      "network": "Welverdiend"
+      "network": "Welverdiend Unit 1"
     },
     "braai": {
-      "firewood": "Your first bag of wood is on us! For more firewood, contact us for availability and pricing, or buy some at the Engen garage or Checkers nearby.",
+      "firewood": "For firewood, please contact us for availability and pricing, or buy some at the Engen garage or Checkers nearby.",
       "tips": [
         "Stack larger logs at the bottom, then smaller kindling, with firelighters or crumpled paper on top. Light it from the top for a cleaner, more efficient burn.",
         "Leave space for airflow. Don't pack the wood too tightly – fires need good airflow to burn well.",
@@ -237,8 +237,7 @@ const GUIDE = /*GUIDE-START*/{
     },
     "arrival": {
       "inLockbox": [
-        "Front door key + gate remote (single button)",
-        "Back door key + gate remote with two buttons"
+        "Front door key + gate remote (two-button remote)"
       ],
       "directions": [
         "Take the turnoff at the church.",
@@ -246,16 +245,18 @@ const GUIDE = /*GUIDE-START*/{
         "Drive past the island with the notice board.",
         "Stop at the gate marked \"Unit 1\"."
       ],
-      "gateReminder": "Please always close the gate behind you for security.",
+      "gateReminder": "Please note that you are entering an area where game roams freely. For everyone’s safety, kindly wait for the gate to close completely after entering or exiting. The gate closes quickly, so please proceed with caution.",
       "lockboxCodeNote": "Your lockbox code is in your WhatsApp message.",
       "lockboxSteps": [
         "Pull down the black cover.",
         "Enter the code.",
-        "Press the top of the box to open it."
+        "Press the black button (next to the code) down."
       ],
-      "remoteRed": "Red – alarm panic button (emergencies only)",
-      "remoteBlue": "Blue – opens the gate",
-      "atBackDoor": [],
+      "remoteRed": "",
+      "remoteBlue": "",
+      "atBackDoor": [
+        "Back door key"
+      ],
       "lockboxLocation": "Your keys are in the lockbox on the palisade fence outside the gate.",
       "checkout": [
         "Put the keys and the remote back in the lockbox.",
@@ -306,7 +307,7 @@ const GUIDE = /*GUIDE-START*/{
       },
       {
         "icon": "☕",
-        "title": "Russell Hobbs coffee maker",
+        "title": "Mellerware coffee maker",
         "photo": "images/coffee-maker.webp",
         "intro": [],
         "steps": [
@@ -333,10 +334,6 @@ const GUIDE = /*GUIDE-START*/{
           [
             "AUTO",
             "Starts a delayed brew at the programmed time."
-          ],
-          [
-            "AROMA",
-            "Stronger extraction for stronger coffee."
           ]
         ]
       },
@@ -356,15 +353,15 @@ const GUIDE = /*GUIDE-START*/{
           ],
           [
             "Set the time",
-            "Press Time, then enter the time on the number pad."
+            "Enter the time on the number pad."
           ],
           [
             "Start",
-            "Press Start."
+            "Press START."
           ],
           [
             "Cancel / stop",
-            "Press Cancel to stop or reset."
+            "Press STOP/CLEAR to stop or reset."
           ],
           [
             "Power level",
@@ -372,43 +369,31 @@ const GUIDE = /*GUIDE-START*/{
           ],
           [
             "Defrost",
-            "Jet Defrost or Weight Defrost – for thawing meat, poultry or seafood."
-          ],
-          [
-            "Memory & preset",
-            "Save or choose settings you use often."
+            "Defrost Time/Weight – for thawing meat, poultry or seafood."
           ]
         ]
       },
       {
         "icon": "🍟",
-        "title": "Milex air fryer",
+        "title": "Hisense air fryer",
         "photo": "images/air-fryer.webp",
         "intro": [],
         "steps": [
           [
-            "Open the door",
-            "Pull the handle."
+            "Open the drawer",
+            "Pull the drawer open."
           ],
           [
             "Food",
-            "Place it on one of the racks provided and close the door."
+            "Place it on one of the racks provided and push the drawer closed."
           ],
           [
-            "Presets",
-            "Press On/Off, then use the Menu button to scroll through the preset menus. The selected one lights up red."
+            "Set it",
+            "Select the temperature and the time with the two dials. The air fryer should then switch on by itself."
           ],
           [
-            "Manual",
-            "Or press Time and use + / – to set the time. Do the same for the temperature."
-          ],
-          [
-            "Start",
-            "Press On/Off again."
-          ],
-          [
-            "Cancel / stop",
-            "Open the door or press On/Off."
+            "Not starting?",
+            "Make sure the drawer is pushed in properly."
           ]
         ]
       },
@@ -663,7 +648,7 @@ const GUIDE = /*GUIDE-START*/{
     },
     "food": {
       "address": "4 Kenilworth Road, Bloemfontein",
-      "driverNote": "Next to Ebenhaeser Church, use the 3rd gate.",
+      "driverNote": "Next to Ebenhaeser Church, use the 2nd gate.",
       "services": "Checkers Sixty60 and Uber Eats deliver here!"
     },
     "unit": {
@@ -685,15 +670,15 @@ const GUIDE = /*GUIDE-START*/{
       "weatherLat": -29.1211
     },
     "power": {
-      "intro": "The house has solar panels and a backup battery that keep essential lights, Wi-Fi and plugs running during load-shedding.",
+      "intro": "During load-shedding or a power outage, the lights, TV and Wi-Fi stay on because the unit runs on a backup system. Please don't plug anything into the plug at the television, as it will trip the power. Kindly use electricity sparingly during outages, as the backup battery supplies both houses.",
       "ifBatteryEmpty": [
         "Two oil lamps are stored under the sink.",
         "A battery-powered lantern is next to the kettle.",
-        "The gas hob lights without electricity.",
+        "The gas hob will not ignite without electricity.",
         "Matches are in the drawer beside the oven."
       ],
       "energyUse": "The battery can't run high-draw appliances for long. Please avoid or limit panel heaters, the oven, hairdryers, electric blankets and other heavy-use items until mains power is back.",
-      "hotWater": "When the municipal power goes off, the geyser switches off too, so please allow time for it to heat up again once the power is back."
+      "hotWater": "The geyser is on a timer and switches off automatically when the municipal power cuts."
     },
     "welcome": {
       "heading": "Welcome to Unit 1",
@@ -839,7 +824,8 @@ const GUIDE = /*GUIDE-START*/{
         ]
       },
       "food": {
-        "services": "Checkers Sixty60 en Uber Eats lewer hier af!"
+        "services": "Checkers Sixty60 en Uber Eats lewer hier af!",
+        "driverNote": "Langs Ebenhaeser-kerk, gebruik die 2de hek."
       },
       "unit": {
         "tagline": "Troeteldiervriendelike plaasverblyf in Groenvlei, Bloemfontein"
@@ -851,7 +837,7 @@ const GUIDE = /*GUIDE-START*/{
         "tip": "Sukkel jy om te \"connect\"? Trek die router se prop uit, wag 10 sekondes en prop dit weer in. 'n Vinnige \"reset\" werk gewoonlik!"
       },
       "braai": {
-        "firewood": "Jou eerste sak hout is op ons! Vir meer braaihout, kontak ons vir beskikbaarheid en pryse, of koop by die Engen-vulstasie of Checkers naby.",
+        "firewood": "Vir braaihout, kontak ons asseblief vir beskikbaarheid en pryse, of koop by die Engen-vulstasie of Checkers naby.",
         "tips": [
           "Pak groter stompe onder, dan kleiner houtjies, met blits of opgefrommelde papier bo-op. Steek dit bo aan die brand vir 'n skoner, doeltreffender vuur.",
           "Los spasie vir lugvloei. Moenie die hout te styf pak nie – 'n vuur het goeie lugvloei nodig om lekker te brand.",
@@ -859,12 +845,11 @@ const GUIDE = /*GUIDE-START*/{
         ]
       },
       "arrival": {
-        "gateReminder": "Maak asseblief altyd die hek agter jou toe vir veiligheid.",
-        "remoteRed": "Rooi – alarm-paniekknoppie (slegs vir noodgevalle)",
-        "remoteBlue": "Blou – maak die hek oop",
+        "gateReminder": "Let asseblief op: jy ry in by ’n area waar wild vrylik rondloop. Wag asseblief vir almal se veiligheid totdat die hek heeltemal toe is nadat jy in- of uitgery het. Die hek maak vinnig toe, wees asseblief versigtig.",
+        "remoteRed": "",
+        "remoteBlue": "",
         "inLockbox": [
-          "Voordeursleutel + \"remote\" (een knoppie)",
-          "Agterdeursleutel + \"remote\" met twee knoppies"
+          "Voordeursleutel + hek-\"remote\" (twee knoppies)"
         ],
         "directions": [
           "Draai af by die kerk.",
@@ -876,9 +861,11 @@ const GUIDE = /*GUIDE-START*/{
         "lockboxSteps": [
           "Trek die swart deksel af.",
           "Sleutel die kode in.",
-          "Druk bo-op die kassie om dit oop te maak."
+          "Druk die swart knoppie (langs die kode) af."
         ],
-        "atBackDoor": [],
+        "atBackDoor": [
+          "Agterdeursleutel"
+        ],
         "lockboxLocation": "Jou sleutels is in die \"Lockbox\" op die heining buite die hek.",
         "checkout": [
           "Sit die sleutels en die \"remote\" terug in die \"lockbox\".",
@@ -920,7 +907,7 @@ const GUIDE = /*GUIDE-START*/{
           ]
         },
         {
-          "title": "Russell Hobbs-koffiemasjien",
+          "title": "Mellerware-koffiemasjien",
           "intro": [],
           "steps": [
             [
@@ -929,7 +916,7 @@ const GUIDE = /*GUIDE-START*/{
             ],
             [
               "Voeg koffie by",
-              "Voeg gemaalde koffie by."
+              "Sit 'n koffiefilter in die mandjie en voeg gemaalde koffie by."
             ],
             [
               "Skakel aan",
@@ -946,10 +933,6 @@ const GUIDE = /*GUIDE-START*/{
             [
               "AUTO",
               "Begin 'n vertraagde brousel op die geprogrammeerde tyd."
-            ],
-            [
-              "AROMA",
-              "Sterker ekstraksie vir sterker koffie."
             ]
           ]
         },
@@ -967,15 +950,15 @@ const GUIDE = /*GUIDE-START*/{
             ],
             [
               "Stel die tyd",
-              "Druk Time en sleutel dan die tyd op die nommerblok in."
+              "Sleutel die tyd op die nommerblok in."
             ],
             [
               "Begin",
-              "Druk Start."
+              "Druk START."
             ],
             [
               "Kanselleer / stop",
-              "Druk Cancel om te stop of te herstel."
+              "Druk STOP/CLEAR om te stop of te herstel."
             ],
             [
               "Kragvlak",
@@ -983,41 +966,29 @@ const GUIDE = /*GUIDE-START*/{
             ],
             [
               "Ontdooi",
-              "Jet Defrost of Weight Defrost – om vleis, hoender of seekos te ontdooi."
-            ],
-            [
-              "Geheue & voorafinstellings",
-              "Stoor of kies instellings wat jy gereeld gebruik."
+              "Defrost Time/Weight – om vleis, hoender of seekos te ontdooi."
             ]
           ]
         },
         {
-          "title": "Milex-lugbraaier",
+          "title": "Hisense-lugbraaier",
           "intro": [],
           "steps": [
             [
-              "Maak die deur oop",
-              "Trek aan die handvatsel."
+              "Maak die laai oop",
+              "Trek die laai oop."
             ],
             [
               "Kos",
-              "Sit dit op een van die rakke wat voorsien word en maak die deur toe."
+              "Sit dit op een van die rakke wat voorsien word en druk die laai toe."
             ],
             [
-              "Voorafinstellings",
-              "Druk On/Off en gebruik dan die Menu-knoppie om deur die voorafingestelde spyskaarte te blaai. Die gekose een brand rooi."
+              "Stel dit",
+              "Kies die temperatuur en die tyd met die twee knoppe. Die lugbraaier behoort dan self aan te skakel."
             ],
             [
-              "Self instel",
-              "Of druk Time en gebruik + / – om die tyd te stel. Doen dieselfde vir die temperatuur."
-            ],
-            [
-              "Begin",
-              "Druk weer On/Off."
-            ],
-            [
-              "Kanselleer / stop",
-              "Maak die deur oop of druk On/Off."
+              "Skakel dit nie aan nie?",
+              "Maak seker die laai is behoorlik ingedruk."
             ]
           ]
         },
@@ -1079,12 +1050,12 @@ const GUIDE = /*GUIDE-START*/{
       },
       "power": {
         "energyUse": "Die battery kan nie toestelle wat baie krag trek lank aan die gang hou nie. Vermy of beperk asseblief paneelverwarmers, die oond, haardroërs, elektriese komberse en ander swaar verbruikers totdat die hoofkrag terug is.",
-        "hotWater": "Wanneer die munisipale krag afgaan, skakel die geiser ook af, so gee dit asseblief tyd om weer warm te word wanneer die krag terug is.",
-        "intro": "Die huis het sonpanele en 'n battery wat noodsaaklike ligte, Wi-Fi en kragproppe aan die gang hou tydens beurtkrag.",
+        "hotWater": "Die geiser is op 'n tydskakelaar en skakel outomaties af wanneer die munisipale krag afgaan.",
+        "intro": "Tydens beurtkrag of 'n kragonderbreking bly die ligte, TV en Wi-Fi aan, want die eenheid werk op 'n rugsteunstelsel. Moet asseblief niks by die kragprop by die televisie inprop nie, want dit sal die krag laat uitskop. Gebruik asseblief elektrisiteit spaarsaam tydens onderbrekings, want die battery voorsien albei huise.",
         "ifBatteryEmpty": [
           "Twee olielampe word onder die wasbak gebêre.",
           "'n Battery-lantern staan langs die ketel.",
-          "Die gasplaat brand sonder elektrisiteit.",
+          "Die gasplaat sal nie sonder elektrisiteit aangaan nie.",
           "Vuurhoutjies is in die laai langs die oond."
         ]
       },
@@ -1646,13 +1617,13 @@ function render() {
     <div class="card"><h3>${esc(t.cIn)}</h3><ul>${lis(A.inLockbox)}</ul></div>
     ${(A.atBackDoor || []).length ? `<div class="card"><h3>${esc(t.cBack)}</h3><ul>${lis(A.atBackDoor)}</ul></div>` : ""}
   </div>
-  <div class="card">
+  ${(A.remoteBlue || A.remoteRed) ? `<div class="card">
     <h3>${esc(t.cRemote)}</h3>
     <div class="remote">
       <div><span class="dot blue" aria-hidden="true"></span>${esc(A.remoteBlue)}</div>
       <div><span class="dot red" aria-hidden="true"></span>${esc(A.remoteRed)}</div>
     </div>
-  </div>
+  </div>` : ""}
   <p class="note">🚪 ${esc(A.gateReminder)}</p>
   <div class="card"><h3>${esc(t.cCheckout)}</h3><ul>${lis(A.checkout)}</ul></div>
 </section>

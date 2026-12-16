@@ -1652,13 +1652,13 @@ function render() {
     <div class="card"><h3>${esc(t.cIn)}</h3><ul>${lis(A.inLockbox)}</ul></div>
     ${(A.atBackDoor || []).length ? `<div class="card"><h3>${esc(t.cBack)}</h3><ul>${lis(A.atBackDoor)}</ul></div>` : ""}
   </div>
-  <div class="card">
+  ${(A.remoteBlue || A.remoteRed) ? `<div class="card">
     <h3>${esc(t.cRemote)}</h3>
     <div class="remote">
       <div><span class="dot blue" aria-hidden="true"></span>${esc(A.remoteBlue)}</div>
       <div><span class="dot red" aria-hidden="true"></span>${esc(A.remoteRed)}</div>
     </div>
-  </div>
+  </div>` : ""}
   <p class="note">🚪 ${esc(A.gateReminder)}</p>
   <div class="card"><h3>${esc(t.cCheckout)}</h3><ul>${lis(A.checkout)}</ul></div>
 </section>
