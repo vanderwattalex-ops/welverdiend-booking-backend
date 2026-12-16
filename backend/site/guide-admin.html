@@ -156,7 +156,7 @@ const $ = s => document.querySelector(s);
 const TOKEN_KEY = "wv-admin-token"; // shared with admin-dashboard.html
 let token = localStorage.getItem(TOKEN_KEY) || "";
 let unit = new URLSearchParams(location.search).get("unit") || "unit2";
-let defaults = null, guide = null, savedJson = "", pdfUrl = null;
+let defaults = null, guide = null, savedJson = "", pdfUrl = null, baseUpdatedAt = null;
 // Guests always get the public address, even when this page is opened on
 // the run.app address (the dashboard and the Android app use that one).
 const PUBLIC_SITE = "https://welverdiendaccommodation.com";
@@ -188,6 +188,12 @@ function showLogin(err) {
 $("#loginForm").addEventListener("submit", e => { e.preventDefault(); token = $("#tok").value.trim(); localStorage.setItem(TOKEN_KEY, token); load(); });
 
 /* ---------------- load ---------------- */
+function normalizeGuide(g) {
+  g = JSON.parse(JSON.stringify(g));
+  if (g.photos && !("og" in g.photos)) g.photos.og = "";
+  if (!g.af && defaults && defaults.af) g.af = JSON.parse(JSON.stringify(defaults.af)); // guides saved before Afrikaans existed
+  return g;
+}
 async function load() {
   if (!token) return showLogin();
   $("#unit").value = unit;
@@ -195,10 +201,9 @@ async function load() {
   try {
     const d = await api("GET", `/api/admin/guest-guide/${unit}`);
     defaults = d.defaults;
-    guide = JSON.parse(JSON.stringify(d.guide || d.defaults));
-    if (guide.photos && !("og" in guide.photos)) guide.photos.og = "";
-    if (!guide.af && defaults.af) guide.af = JSON.parse(JSON.stringify(defaults.af)); // guides saved before Afrikaans existed
+    guide = normalizeGuide(d.guide || d.defaults);
     savedJson = JSON.stringify(guide);
+    baseUpdatedAt = d.guide ? (d.updatedAt || null) : null;
     pdfUrl = d.pdfUrl;
     $("#code").value = (d.message && d.message.lockboxCode) || "";
     templates = { en: (d.message && d.message.template) || DEFAULT_TEMPLATE, af: (d.message && d.message.templateAf) || DEFAULT_TEMPLATE_AF };
@@ -460,9 +465,46 @@ function markDirty() {
   $("#status").classList.toggle("dirty", !!d);
   $("#save").disabled = !d; $("#undo").disabled = !d;
 }
+/* Never overwrite someone else's save (another tab, phone or person).
+   If the guide was saved elsewhere since this tab loaded it, take that newer
+   version and put only the changes made in THIS tab on top of it. */
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function mergeEdits(base, mine, theirs) {
+  if (same(mine, base)) return theirs;            // not touched here: keep theirs
+  if (isObj(base) && isObj(mine) && isObj(theirs)) {
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+      if (!(k in mine)) { if (k in base) delete out[k]; continue; }
+      out[k] = k in base && k in theirs ? mergeEdits(base[k], mine[k], theirs[k]) : mine[k];
+    }
+    return out;
+  }
+  if (Array.isArray(base) && Array.isArray(mine) && Array.isArray(theirs) &&
+      base.length === mine.length && mine.length === theirs.length)
+    return mine.map((v, i) => mergeEdits(base[i], v, theirs[i]));
+  return mine;                                    // changed here: this tab's value wins
+}
 async function saveGuide() {
-  const r = await api("PUT", `/api/admin/guest-guide/${unit}`, { guide });
-  savedJson = JSON.stringify(guide); markDirty(); return r;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let merged = false;
+    const latest = await api("GET", `/api/admin/guest-guide/${unit}`);
+    const latestAt = latest.guide ? (latest.updatedAt || null) : null;
+    if (latestAt !== baseUpdatedAt) {
+      guide = mergeEdits(JSON.parse(savedJson), guide, normalizeGuide(latest.guide || latest.defaults));
+      merged = true;
+    }
+    try {
+      const r = await api("PUT", `/api/admin/guest-guide/${unit}`, { guide, baseUpdatedAt: latestAt });
+      baseUpdatedAt = r.updatedAt || null;
+      savedJson = JSON.stringify(guide); markDirty();
+      if (merged) { renderEditor(); updatePreview(); toast("Saved – changes made elsewhere were kept too"); }
+      return r;
+    } catch (err) {
+      if (!/changed since/i.test(err.message)) throw err;   // someone saved in between: merge again
+    }
+  }
+  throw new Error("Could not save – please reload the page and try again.");
 }
 $("#save").addEventListener("click", async () => { try { $("#save").disabled = true; await saveGuide(); toast("Saved – live on the guest page"); } catch (err) { alert(err.message); markDirty(); } });
 $("#undo").addEventListener("click", () => { guide = JSON.parse(savedJson); renderEditor(); markDirty(); updatePreview(); });

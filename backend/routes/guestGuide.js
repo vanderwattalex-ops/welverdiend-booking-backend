@@ -174,6 +174,13 @@ router.put("/api/admin/guest-guide/:unit", requireAdmin, express.json({ limit: "
   if (Buffer.byteLength(text) > MAX_GUIDE_BYTES) return res.status(400).json({ ok: false, error: "The guide is too long to save" });
   try {
     // The page is public: refuse to save if the lockbox code has crept into it.
+    // Refuse a save based on an older copy (the editor then merges and retries).
+    const base = req.body.baseUpdatedAt;
+    if (base !== undefined) {
+      const cur = await guideDoc(unit).get();
+      const curAt = cur.exists && cur.data().guide ? (cur.data().updatedAt || null) : null;
+      if (curAt !== (base || null)) return res.status(409).json({ ok: false, error: "The guide has changed since this page was opened" });
+    }
     const m = await messageDoc(unit).get();
     const code = m.exists && String(m.data().lockboxCode || "").trim();
     if (code && code.length >= 3 && text.includes(code)) {
