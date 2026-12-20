@@ -116,6 +116,7 @@ app.use("/api", require("./routes/track"));
 app.use("/api", require("./routes/chatbot"));
 app.use("/api", require("./routes/rentInvoices")); // guards each route itself, so order doesn't matter
 app.use("/api", require("./routes/reviews")); // same — per-route guards; /review-click is public
+app.use("/api", require("./routes/board")); // same — per-route guards
 // admin.js is mounted LAST on purpose — its router-wide requireAdmin
 // middleware has no path scoping, so it would silently intercept any
 // route mounted after it (this exact bug broke /api/site-content, then

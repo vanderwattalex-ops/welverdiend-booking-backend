@@ -120,6 +120,31 @@
   #live-screen[hidden]{display:none;}
   .live-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
   .live-head h2{font-family:'Cormorant Garamond',serif;font-size:26px;margin:0;}
+  /* Board tab: the month's check-ins/outs and cleans, for the whiteboard */
+  .bd-summary{font-size:13px;color:var(--ink-soft);margin:0 0 14px;}
+  .bd-day{background:var(--white);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden;}
+  .bd-day-head{display:flex;justify-content:space-between;align-items:center;background:#EFEBE3;padding:7px 12px;font-weight:600;font-size:13.5px;}
+  .bd-day-head .clean{font-size:12.5px;}
+  .bd-day-head .clean.none{color:var(--ink-soft);font-weight:500;}
+  .bd-unit{display:grid;grid-template-columns:62px 1fr;gap:2px 8px;padding:7px 12px;border-top:1px solid var(--line);font-size:13px;}
+  .bd-unit:first-of-type{border-top:none;}
+  .bd-unit .u{font-weight:600;}
+  .bd-line{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+  .bd-line .tag{flex:0 0 32px;font-weight:700;font-size:11.5px;}
+  .bd-line .tag.in{color:var(--success);}
+  .bd-line .tag.out{color:var(--danger);}
+  .bd-line .txt{flex:1;min-width:0;}
+  .bd-line.muted{color:var(--ink-soft);}
+  .bd-line .warn{color:var(--warning);font-size:12px;}
+  .bd-line .pets-yes{font-weight:700;color:var(--warning);}
+  .bd-add{background:none;border:none;color:var(--taupe-dark);text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0;}
+  .bd-section{margin-top:26px;}
+  .bd-section h3{font-family:'Cormorant Garamond',serif;font-size:20px;margin:0 0 6px;}
+  .bd-import textarea{width:100%;min-height:140px;padding:9px 11px;border:1px solid var(--line);border-radius:4px;font-family:ui-monospace,monospace;font-size:12px;}
+  .bd-detail-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap;}
+  .bd-detail-row:last-child{border-bottom:none;}
+  .bd-detail-row .actions{display:flex;gap:6px;}
+  .bd-detail-row .actions button{padding:5px 10px;border:1px solid var(--line);border-radius:4px;background:var(--white);cursor:pointer;font-size:12px;}
   .live-updated{font-size:12.5px;color:var(--ink-soft);}
   .live-updated.stale{color:var(--danger);font-weight:600;}
   .live-clock{margin-left:auto;font-size:22px;font-weight:600;color:var(--taupe-deep);}
@@ -402,6 +427,7 @@
 </nav>
 <div class="more-sheet" id="more-sheet" hidden>
   <div class="sheet">
+    <button type="button" data-go="board">Board (print for the whiteboard)</button>
     <button type="button" data-go="reviews">Reviews</button>
     <button type="button" data-go="settings">Settings</button>
     <button type="button" data-go="website">Website</button>
@@ -417,6 +443,7 @@
   <button data-tab="longstay">Long stay</button>
   <button data-tab="reviews">Reviews</button>
   <button data-tab="calendar">Calendar</button>
+  <button data-tab="board">Board</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="website">Website</button>
   <button data-tab="analytics">Analytics</button>
@@ -455,6 +482,12 @@
 <div class="tab-panel" id="panel-calendar">
   <div id="calendar-content">
     <p class="no-ranges">Enter your admin token above and open this tab to load the calendar.</p>
+  </div>
+</div>
+
+<div class="tab-panel" id="panel-board">
+  <div id="board-content">
+    <p class="no-ranges">Enter your admin token above and open this tab to load the board.</p>
   </div>
 </div>
 
@@ -531,11 +564,12 @@
       btn.classList.add("active");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
-      const inMore = ["reviews", "settings", "website", "analytics"].includes(btn.dataset.tab);
+      const inMore = ["board", "reviews", "settings", "website", "analytics"].includes(btn.dataset.tab);
       document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.go === (inMore ? "more" : btn.dataset.tab)));
       if(btn.dataset.tab === "longstay" && token()) loadLongStay();
       if(btn.dataset.tab === "reviews" && token()) loadReviews();
       if(btn.dataset.tab === "calendar" && token()) loadCalendar();
+      if(btn.dataset.tab === "board" && token()) loadBoard();
       if(btn.dataset.tab === "settings" && token()) loadSettings();
       if(btn.dataset.tab === "website" && token()) loadWebsiteContent();
       if(btn.dataset.tab === "analytics" && token()) loadAnalytics();
@@ -4185,7 +4219,231 @@
     if(!document.getElementById("live-screen").hidden) return refreshLive();
     const tab = document.querySelector(".tabs button.active").dataset.tab;
     if(tab === "bookings") loadBookings();
-    else if(["calendar", "longstay", "reviews", "analytics"].includes(tab)) document.querySelector(`.tabs button[data-tab="${tab}"]`).click();
+    else if(["calendar", "board", "longstay", "reviews", "analytics"].includes(tab)) document.querySelector(`.tabs button[data-tab="${tab}"]`).click();
+  };
+
+  // ---- Board tab: the month's check-outs, check-ins and cleans as a
+  // list to print for the whiteboard, with guest details for platform
+  // stays (their calendar feeds only carry dates). Nothing here changes
+  // bookings or the calendar.
+  let boardMonth = null; // "YYYY-MM"; null = this month
+  let boardState = { board: null, units: [], details: [] };
+  const BD_SOURCES = [["airbnb", "Airbnb"], ["booking.com", "Booking.com"], ["lekkeslaap", "Lekkeslaap"]];
+
+  async function loadBoard(){
+    const content = document.getElementById("board-content");
+    if(!token()){ alert("Enter your admin token first."); return; }
+    const ym = boardMonth || saToday().slice(0, 7);
+    const h = { "x-admin-token": token() };
+    let bData, dData;
+    try{
+      [bData, dData] = await Promise.all([
+        fetch(`${API_BASE}/api/admin/board?month=${ym}`, { headers: h }).then(r => r.json()),
+        fetch(`${API_BASE}/api/admin/stay-details`, { headers: h }).then(r => r.json())
+      ]);
+    }catch(e){ content.innerHTML = `<p class="no-ranges">Could not reach the server.</p>`; return; }
+    if(!bData.ok){ content.innerHTML = `<p class="no-ranges">${esc(bData.error || "Could not load the board — check your admin token.")}</p>`; return; }
+    boardState = { board: bData.board, units: bData.units, details: dData.ok ? dData.details : [] };
+    renderBoard();
+  }
+
+  const bdLabel = s => s === "direct" ? "Direct" : (sourceLabels[s] || s);
+  function bdGuests(s){
+    const a = s.adults ? `${s.adults} adult${s.adults === 1 ? "" : "s"}` : "";
+    const c = s.children ? `${s.children} child${s.children === 1 ? "" : "ren"}` : "";
+    return [a, c].filter(Boolean).join(", ");
+  }
+  function bdPets(s){
+    if(s.pets === true) return `<span class="pets-yes">🐾 Pets${s.petDetails ? ": " + esc(s.petDetails) : ""}</span>`;
+    if(s.pets === false) return "No pets";
+    return "Pets: ?";
+  }
+  const bdName = s => s.guestName ? esc(s.guestName) : `<i>name not added</i>`;
+  const bdStayAttrs = (unitId, s) => `data-bd-unit="${escAttr(unitId)}" data-bd-source="${escAttr(s.source)}" data-bd-in="${escAttr(s.checkIn)}" data-bd-out="${escAttr(s.checkOut)}"${s.detailId ? ` data-bd-id="${escAttr(s.detailId)}"` : ""}`;
+  function bdEditBtn(unitId, s){
+    if(s.source === "direct") return "";
+    return `<button type="button" class="bd-add" ${bdStayAttrs(unitId, s)}>${s.detailId ? "Edit details" : "Add details"}</button>`;
+  }
+
+  function bdUnitHtml(u){
+    const lines = [];
+    u.out.forEach(s => lines.push(`<div class="bd-line"><span class="tag out">OUT</span><span class="txt">${esc(bdLabel(s.source))} · ${bdName(s)}</span></div>`));
+    u.in.forEach(s => {
+      const n = dayDiff(s.checkIn, s.checkOut);
+      const bits = [`${esc(bdLabel(s.source))} · <b>${bdName(s)}</b>`, bdGuests(s), bdPets(s),
+        s.phone ? esc(s.phone) : "", s.arrivalTime ? `arriving ${esc(s.arrivalTime)}` : "",
+        `${n} night${n === 1 ? "" : "s"}, out ${esc(dayName(s.checkOut))}`, s.reference ? `Ref ${esc(s.reference)}` : "",
+        s.status === "awaiting_payment" ? "deposit not paid yet" : ""].filter(Boolean);
+      lines.push(`<div class="bd-line"><span class="tag in">IN</span><span class="txt">${bits.join(" · ")} ${bdEditBtn(u.unitId, s)}
+        ${s.notes ? `<div class="range-source">Note: ${esc(s.notes)}</div>` : ""}
+        ${s.maybeSeveral ? `<div class="warn">Booking.com joins back-to-back stays — this may be more than one guest. Add each guest's details to split it.</div>` : ""}</span></div>`);
+    });
+    if(!lines.length && u.staying) lines.push(`<div class="bd-line muted"><span class="tag">—</span><span class="txt">Staying: ${esc(bdLabel(u.staying.source))} · ${bdName(u.staying)}, out ${esc(dayName(u.staying.checkOut))}</span></div>`);
+    if(!lines.length) lines.push(`<div class="bd-line muted"><span class="tag">—</span><span class="txt">Empty</span></div>`);
+    return `<div class="bd-unit"><div class="u">${esc(u.unitName)}</div><div>${lines.join("")}</div></div>`;
+  }
+
+  function renderBoard(){
+    const { board, details } = boardState;
+    const ym = board.month;
+    const next = addMonths(ym, 1) + "-01";
+    let ins = 0, outs = 0, cleans = 0, unnamed = 0;
+    board.days.forEach(d => { cleans += d.cleans; d.units.forEach(u => { outs += u.out.length; ins += u.in.length; unnamed += u.in.filter(s => !s.guestName).length; }); });
+    const monthDetails = details.filter(d => d.checkIn < next && d.checkOut > ym + "-01");
+    const unitName = id => (boardState.units.find(u => u.id === id) || {}).name || id;
+
+    document.getElementById("board-content").innerHTML = `
+      <div class="tl-toolbar">
+        <button type="button" data-bd-month="-1">‹ Prev</button>
+        <button type="button" data-bd-month="0">This month</button>
+        <button type="button" data-bd-month="1">Next ›</button>
+        <span class="tl-range"><strong>${monthName(ym)}</strong></span>
+        <button type="button" class="btn-live" id="bd-pdf" data-layout="grid">Grid PDF (A4)</button>
+        <button type="button" id="bd-pdf-list" data-layout="list">List PDF</button>
+      </div>
+      <p class="bd-summary">${ins} check-in${ins === 1 ? "" : "s"} · ${outs} check-out${outs === 1 ? "" : "s"} · ${cleans} clean${cleans === 1 ? "" : "s"}${unnamed ? ` · <b>${unnamed} arrival${unnamed === 1 ? "" : "s"} without guest details</b>` : ""}</p>
+      ${board.days.length ? board.days.map(d => `
+        <div class="bd-day">
+          <div class="bd-day-head"><span>${esc(dayName(d.date))}</span><span class="clean${d.cleans ? "" : " none"}">${d.cleans ? `Clean x${d.cleans}` : "No clean"}</span></div>
+          ${d.units.map(bdUnitHtml).join("")}
+        </div>`).join("") : `<p class="no-ranges">No check-ins or check-outs this month.</p>`}
+
+      ${board.unmatched.length ? `<div class="sync-warning show" style="margin-top:14px;"><strong>Saved guest details that don't match the calendar</strong> (cancelled, moved, or typed with the wrong dates?):<ul>${board.unmatched.map(s => `<li>${esc(s.unitName)} · ${esc(bdLabel(s.source))} · ${bdName(s)} · ${esc(s.checkIn)} → ${esc(s.checkOut)}</li>`).join("")}</ul></div>` : ""}
+
+      <div class="bd-section unit-block">
+        <h3>Guest details from the booking sites</h3>
+        <p class="range-source" style="margin:0 0 10px;">Airbnb, Booking.com and Lekkeslaap only share dates with this system. Names, guests, pets and phone numbers saved here are shown on the board and the PDF. Use <b>Add details</b> on an arrival above, or import a list.</p>
+        ${monthDetails.length ? monthDetails.map(d => `
+          <div class="bd-detail-row">
+            <div><b>${esc(d.guestName || "No name")}</b> · ${esc(unitName(d.unitId))} · ${esc(bdLabel(d.source))} · ${esc(d.checkIn)} → ${esc(d.checkOut)}
+              <div class="range-source">${[bdGuests(d), d.pets === true ? "Pets" + (d.petDetails ? ": " + esc(d.petDetails) : "") : d.pets === false ? "No pets" : "", d.phone ? esc(d.phone) : "", d.reference ? "Ref " + esc(d.reference) : ""].filter(Boolean).join(" · ")}</div></div>
+            <div class="actions"><button type="button" data-bd-edit="${escAttr(d.id)}">Edit</button><button type="button" data-bd-del="${escAttr(d.id)}">Delete</button></div>
+          </div>`).join("") : `<p class="no-ranges">No guest details saved for ${monthName(ym)} yet.</p>`}
+
+        <details class="bd-import" style="margin-top:14px;">
+          <summary style="cursor:pointer;font-weight:600;">Import a list of guest details</summary>
+          <p class="range-source">Paste a list in this format (one { } per stay). Importing the same stay again updates it.</p>
+          <textarea id="bd-import-text" spellcheck="false" placeholder='[{"unit":"Unit 2","source":"Booking.com","checkIn":"2026-12-22","checkOut":"2026-12-23","guestName":"Jane Smith","adults":2,"children":0,"pets":false,"petDetails":"","phone":"+27 82 000 0000","arrivalTime":"14:00","reference":"1234567890","notes":""}]'></textarea>
+          <div style="margin-top:8px;display:flex;gap:10px;align-items:center;"><button type="button" class="btn-unblock" id="bd-import-btn">Import</button><span class="range-source" id="bd-import-msg"></span></div>
+        </details>
+      </div>`;
+
+    const el = document.getElementById("board-content");
+    el.querySelectorAll("[data-bd-month]").forEach(b => b.onclick = () => {
+      const n = Number(b.dataset.bdMonth);
+      boardMonth = n === 0 ? null : addMonths(ym, n);
+      loadBoard();
+    });
+    document.getElementById("bd-pdf").onclick = e => downloadBoardPdf(e.currentTarget);
+    document.getElementById("bd-pdf-list").onclick = e => downloadBoardPdf(e.currentTarget);
+    el.querySelectorAll(".bd-add").forEach(b => b.onclick = () => {
+      const existing = b.dataset.bdId && boardState.details.find(d => d.id === b.dataset.bdId);
+      openBoardForm(existing || { unitId: b.dataset.bdUnit, source: b.dataset.bdSource, checkIn: b.dataset.bdIn, checkOut: b.dataset.bdOut });
+    });
+    el.querySelectorAll("[data-bd-edit]").forEach(b => b.onclick = () => openBoardForm(boardState.details.find(d => d.id === b.dataset.bdEdit)));
+    el.querySelectorAll("[data-bd-del]").forEach(b => b.onclick = () => deleteBoardDetail(b.dataset.bdDel));
+    document.getElementById("bd-import-btn").onclick = importBoardDetails;
+  }
+
+  // Grid: one A4 landscape page like the whiteboard. List: every detail.
+  async function downloadBoardPdf(btn){
+    const ym = boardMonth || saToday().slice(0, 7);
+    const layout = btn.dataset.layout;
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Making PDF…";
+    try{
+      const res = await fetch(`${API_BASE}/api/admin/board/pdf?month=${ym}&layout=${layout}`, { headers: { "x-admin-token": token() } });
+      if(!res.ok) throw new Error();
+      await openBlob(await res.blob(), `Welverdiend board ${ym} ${layout}.pdf`);
+    }catch(e){ alert("Could not make the PDF."); }
+    btn.disabled = false; btn.textContent = label;
+  }
+
+  async function importBoardDetails(){
+    const msg = document.getElementById("bd-import-msg");
+    let stays;
+    try{ stays = JSON.parse(document.getElementById("bd-import-text").value); }
+    catch(e){ msg.textContent = "That isn't a valid list — check the brackets and quotes."; return; }
+    if(!Array.isArray(stays)) stays = stays && Array.isArray(stays.stays) ? stays.stays : [stays];
+    msg.textContent = "Importing…";
+    try{
+      const res = await fetch(`${API_BASE}/api/admin/stay-details/import`, {
+        method: "POST", headers: { "x-admin-token": token(), "Content-Type": "application/json" }, body: JSON.stringify({ stays })
+      });
+      const data = await res.json();
+      if(!data.ok){ msg.textContent = data.error || "Import failed."; return; }
+      await loadBoard();
+      const m = document.getElementById("bd-import-msg");
+      if(data.errors.length){
+        document.querySelector(".bd-import").open = true;
+        m.innerHTML = `Saved ${data.saved}. Skipped:<br>${data.errors.map(esc).join("<br>")}`;
+      }else alert(`Saved ${data.saved} stay${data.saved === 1 ? "" : "s"}.`);
+    }catch(e){ msg.textContent = "Could not reach the server."; }
+  }
+
+  async function deleteBoardDetail(id){
+    if(!confirm("Delete these guest details? The stay stays on the board, just without the name and details.")) return;
+    const res = await fetch(`${API_BASE}/api/admin/stay-details/${encodeURIComponent(id)}`, { method: "DELETE", headers: { "x-admin-token": token() } });
+    const data = await res.json();
+    if(data.ok) loadBoard(); else alert(data.error || "Could not delete.");
+  }
+
+  let bdEditingId = null;
+  function openBoardForm(d){
+    bdEditingId = d.id || null;
+    const opt = (list, cur) => list.map(([v, t]) => `<option value="${escAttr(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("");
+    const petVal = d.pets === true ? "yes" : d.pets === false ? "no" : "";
+    document.getElementById("bd-title").textContent = bdEditingId ? "Edit guest details" : "Add guest details";
+    document.getElementById("bd-body").innerHTML = `
+      <div class="settings-row">
+        <div class="settings-field"><label>Unit</label><select id="bd-unit">${opt(boardState.units.map(u => [u.id, u.name]), d.unitId)}</select></div>
+        <div class="settings-field"><label>Platform</label><select id="bd-source">${opt(BD_SOURCES, d.source)}</select></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-field"><label>Check-in</label><input type="date" id="bd-in" value="${escAttr(d.checkIn || "")}"></div>
+        <div class="settings-field"><label>Check-out</label><input type="date" id="bd-out" value="${escAttr(d.checkOut || "")}"></div>
+      </div>
+      ${d.source === "booking.com" && !bdEditingId && dayDiff(d.checkIn, d.checkOut) > 1 ? `<div class="hint" style="margin:-6px 0 12px;">If this Booking.com block is two guests, change the dates to the first guest's stay, save, then add the second guest from the board.</div>` : ""}
+      <div class="settings-field"><label>Guest name</label><input type="text" id="bd-name" value="${escAttr(d.guestName || "")}"></div>
+      <div class="settings-row">
+        <div class="settings-field"><label>Adults</label><input type="number" min="0" id="bd-adults" value="${escAttr(d.adults == null ? "" : String(d.adults))}"></div>
+        <div class="settings-field"><label>Children</label><input type="number" min="0" id="bd-children" value="${escAttr(d.children ? String(d.children) : "")}"></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-field"><label>Pets</label><select id="bd-pets">${opt([["", "Don't know"], ["yes", "Yes"], ["no", "No"]], petVal)}</select></div>
+        <div class="settings-field"><label>Which pets</label><input type="text" id="bd-petdetails" placeholder="e.g. 1 small dog" value="${escAttr(d.petDetails || "")}"></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-field"><label>Phone</label><input type="text" id="bd-phone" value="${escAttr(d.phone || "")}"></div>
+        <div class="settings-field"><label>Arrival time</label><input type="text" id="bd-arrival" placeholder="e.g. 15:00" value="${escAttr(d.arrivalTime || "")}"></div>
+      </div>
+      <div class="settings-field"><label>Reservation number</label><input type="text" id="bd-ref" value="${escAttr(d.reference || "")}"></div>
+      <div class="settings-field"><label>Notes</label><textarea id="bd-notes">${esc(d.notes || "")}</textarea></div>`;
+    document.getElementById("bd-msg").textContent = "";
+    document.getElementById("bd-overlay").classList.add("show");
+  }
+  function closeBoardForm(){ document.getElementById("bd-overlay").classList.remove("show"); }
+  document.getElementById("bd-cancel").onclick = closeBoardForm;
+  document.getElementById("bd-save").onclick = async () => {
+    const v = id => document.getElementById(id).value.trim();
+    const stay = {
+      unitId: v("bd-unit"), source: v("bd-source"), checkIn: v("bd-in"), checkOut: v("bd-out"),
+      guestName: v("bd-name"), adults: v("bd-adults"), children: v("bd-children"),
+      pets: v("bd-pets") === "yes" ? true : v("bd-pets") === "no" ? false : null,
+      petDetails: v("bd-petdetails"), phone: v("bd-phone"), arrivalTime: v("bd-arrival"),
+      reference: v("bd-ref"), notes: v("bd-notes")
+    };
+    const msg = document.getElementById("bd-msg");
+    msg.textContent = "Saving…";
+    try{
+      const res = bdEditingId
+        ? await fetch(`${API_BASE}/api/admin/stay-details/${encodeURIComponent(bdEditingId)}`, { method: "PUT", headers: { "x-admin-token": token(), "Content-Type": "application/json" }, body: JSON.stringify(stay) })
+        : await fetch(`${API_BASE}/api/admin/stay-details/import`, { method: "POST", headers: { "x-admin-token": token(), "Content-Type": "application/json" }, body: JSON.stringify({ stays: [stay] }) });
+      const data = await res.json();
+      if(!data.ok || (data.errors && data.errors.length)){ msg.textContent = data.error || data.errors.join(" ").replace(/^Row 1: /, ""); return; }
+      closeBoardForm();
+      loadBoard();
+    }catch(e){ msg.textContent = "Could not reach the server."; }
   };
 
   // Signed in before on this device: go straight to the bookings.
@@ -4241,6 +4499,18 @@
       <button type="button" class="create-btn" id="new-booking-create">Create booking</button>
     </div>
     <div class="settings-msg" id="new-booking-msg"></div>
+  </div>
+</div>
+
+<div class="reason-modal-overlay" id="bd-overlay">
+  <div class="reason-modal form-modal" style="max-width:560px;">
+    <h3 id="bd-title">Guest details</h3>
+    <div id="bd-body"></div>
+    <div class="reason-modal-actions">
+      <button type="button" class="cancel-btn" id="bd-cancel">Cancel</button>
+      <button type="button" class="create-btn" id="bd-save">Save</button>
+    </div>
+    <div class="settings-msg" id="bd-msg"></div>
   </div>
 </div>
 

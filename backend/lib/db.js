@@ -25,6 +25,11 @@ const pageviewsCollection = firestore.collection("pageviews");
 // `bookings` on purpose, so nothing here can block dates, trigger guest
 // reminder emails, or count towards booking stats.
 const rentInvoicesCollection = firestore.collection("rentInvoices");
+// Guest details for Airbnb / Booking.com / Lekkeslaap stays (name, guests,
+// pets, phone), filled in from the platforms by hand or by import. Their
+// calendar feeds only carry dates, so this is where the rest lives. Read
+// by the Board tab only: nothing here blocks dates or sends emails.
+const stayDetailsCollection = firestore.collection("stayDetails");
 
 module.exports = {
   firestore,
@@ -36,5 +41,6 @@ module.exports = {
   overridesCollection,
   settingsCollection,
   pageviewsCollection,
-  rentInvoicesCollection
+  rentInvoicesCollection,
+  stayDetailsCollection
 };

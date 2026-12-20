@@ -462,6 +462,31 @@ Airbnb, Booking.com or Lekkeslaap themselves, so only use it when you're
 sure the dates are genuinely free. An unblock sticks around through
 future syncs until you remove it with **Re-block**.
 
+## Board tab — printing the month for the whiteboard
+
+**Board** (in **More** on the phone) lists every check-out, check-in and
+clean for a month, for both units, built from your own bookings plus the
+synced Airbnb, Booking.com and Lekkeslaap calendars.
+
+- **Grid PDF (A4)**: one A4 landscape page laid out like the whiteboard,
+  Mon–Sun. Each day shows `x1` / `x2` (units to clean, one per unit with a
+  check-out), then per unit "Airbnb uit", "Booking in · Name", **PETS**
+  when the guest brings pets, and "—" while a guest is staying.
+- **List PDF**: day by day with every detail (guests, pets, phone, arrival
+  time, nights, reservation number, notes).
+
+The platforms' calendar feeds only carry dates, so guest names, pets and
+phone numbers for their stays are added here: **Add details** on an
+arrival, or **Import a list of guest details** (a JSON list; importing the
+same reservation again updates it). Saved details are stored in the
+`stayDetails` Firestore collection and never block dates, send emails or
+count in stats.
+
+Booking.com joins back-to-back reservations into one block (e.g. two
+one-night guests on 22 and 23 Dec arrive as one 22→24 block), marked
+"(2?)" on the grid. Adding each guest's details with their own dates
+splits the block and puts the changeover on the right day.
+
 ## Sync warnings
 
 If any of the six iCal feeds stops working — a dead or rotated export
