@@ -105,6 +105,32 @@ function splitBlock(r, sources, feedRanges) {
 }
 
 /**
+ * The busy ranges as the Calendar tab draws them: a block that two or more
+ * platforms share is shown as each platform's own stay. Display only --
+ * availability keeps using busyRanges. Blocks that include one of our own
+ * bookings, and calendars saved before feedRanges existed, stay as they are.
+ */
+function calendarRanges(busyRanges = [], feedRanges = []) {
+  return busyRanges.flatMap(r => {
+    const sources = r.sources || [];
+    if (r.blocked || sources.length < 2 || sources.includes("direct") || !feedRanges.length) return [r];
+    const pieces = splitBlock(r, sources, feedRanges);
+    const closed = feedRanges.filter(f => f.source === "booking.com" && !f.blocked && sources.includes(f.source));
+    const stays = pieces.map(p => ({
+      start: p.start, end: p.end, sources: [p.source], details: [], blocked: false,
+      // Booking.com has the same nights closed, nearly always a copy of this booking
+      alsoClosed: p.source !== "booking.com" && closed.some(f => rangesOverlap(f.start, f.end, p.start, p.end))
+    }));
+    // Nights that are only blocked (no guest on any platform)
+    const blocks = subtractRanges([{ start: r.start, end: r.end }], pieces).map(b => ({
+      start: b.start, end: b.end, details: [], blocked: true,
+      sources: [...new Set(feedRanges.filter(f => f.blocked && sources.includes(f.source) && rangesOverlap(f.start, f.end, b.start, b.end)).map(f => f.source))]
+    }));
+    return [...stays, ...blocks].sort((a, b) => a.start.localeCompare(b.start));
+  });
+}
+
+/**
  * All stays for one unit: direct bookings + platform ranges, with
  * imported details swapped in for the platform ranges they overlap.
  */
@@ -236,4 +262,4 @@ function detailDocId(d) {
   return key.toLowerCase().replace(/[^a-z0-9|.-]/g, "-").replace(/[|/]/g, "_");
 }
 
-module.exports = { buildMonth, unitStays, cleanDetail, detailDocId, normaliseSource, SOURCES, nights };
+module.exports = { buildMonth, unitStays, calendarRanges, cleanDetail, detailDocId, normaliseSource, SOURCES, nights };

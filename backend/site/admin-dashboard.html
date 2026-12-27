@@ -2104,7 +2104,7 @@
     await loadTimelineBookings();
 
     content.innerHTML = `<div class="tl-section" id="tl-section"></div><h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;margin:0 0 10px;">Booked dates per unit</h3>` + data.units.map(u => {
-      const rows = (u.busyRanges || []).map(r => {
+      const rows = (u.calendarRanges || u.busyRanges || []).map(r => {
         const names = (r.sources||[]).map(s => sourceLabels[s] || s).join(" + ");
         const who = (r.details||[]).length ? ` — ${r.details.map(esc).join(", ")}` : "";
         return `
@@ -2212,13 +2212,13 @@
 
   function stayBars(unit){
     const bars = [];
-    (unit.busyRanges || []).forEach(r => {
+    (unit.calendarRanges || unit.busyRanges || []).forEach(r => {
       const ota = (r.sources || []).filter(s => s !== "direct");
       if(!ota.length) return;
       const names = ota.map(s => sourceLabels[s] || s).join(" + ");
       bars.push(r.blocked
         ? { start: r.start, end: r.end, cls: "bar-block", label: "Blocked", title: `Blocked on ${names} (not a guest booking)`, what: `Blocked on ${names}`, names, unit, details: r.details }
-        : { start: r.start, end: r.end, cls: "bar-ota", label: names, title: `Booked on ${names}`, what: `Booked on ${names}`, guest: names, names, unit, details: r.details });
+        : { start: r.start, end: r.end, cls: "bar-ota", label: names, title: `Booked on ${names}`, what: `Booked on ${names}`, guest: names, names, unit, details: r.details, alsoClosed: r.alsoClosed });
     });
     (allBookings || []).filter(b => b.unitId === unit.unitId).forEach(b => {
       const st = payState(b);
@@ -2309,7 +2309,8 @@
         + row("Details", (bar.details || []).length ? bar.details.map(esc).join("<br>") : "")
         + `<p style="margin:10px 0 0;">${bar.cls === "bar-block"
           ? `These dates were closed on ${esc(bar.names)}. It isn't a guest booking.`
-          : `Guest details and payment for this one are on ${esc(bar.names)}.`}</p>`;
+          : `Guest details and payment for this one are on ${esc(bar.names)}.`}</p>`
+        + (bar.alsoClosed ? `<p style="margin:8px 0 0;">Booking.com also has these nights closed. That's normal: it copies bookings from your other calendars. Only if you have a Booking.com guest for the same nights is it a double booking.</p>` : "");
     }
     document.getElementById("cal-title").textContent = title;
     document.getElementById("cal-body").innerHTML = `<div class="cal-detail"><span class="status ${bar.cls}">${esc(bar.what)}</span>${body}</div>`;
@@ -4420,11 +4421,14 @@
       <div class="settings-field"><label>Reservation number</label><input type="text" id="bd-ref" value="${escAttr(d.reference || "")}"></div>
       <div class="settings-field"><label>Notes</label><textarea id="bd-notes">${esc(d.notes || "")}</textarea></div>`;
     document.getElementById("bd-msg").textContent = "";
+    // Wired here, not at load: this pop-up's markup comes after the script, so
+    // reaching for it at load throws and stops the saved login below from running.
+    document.getElementById("bd-cancel").onclick = closeBoardForm;
+    document.getElementById("bd-save").onclick = saveBoardForm;
     document.getElementById("bd-overlay").classList.add("show");
   }
   function closeBoardForm(){ document.getElementById("bd-overlay").classList.remove("show"); }
-  document.getElementById("bd-cancel").onclick = closeBoardForm;
-  document.getElementById("bd-save").onclick = async () => {
+  async function saveBoardForm(){
     const v = id => document.getElementById(id).value.trim();
     const stay = {
       unitId: v("bd-unit"), source: v("bd-source"), checkIn: v("bd-in"), checkOut: v("bd-out"),
@@ -4444,7 +4448,7 @@
       closeBoardForm();
       loadBoard();
     }catch(e){ msg.textContent = "Could not reach the server."; }
-  };
+  }
 
   // Signed in before on this device: go straight to the bookings.
   if(savedToken()){

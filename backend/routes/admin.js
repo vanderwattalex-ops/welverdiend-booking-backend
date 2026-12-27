@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { bookingsCollection, bucket, siteAssetsBucket, availabilityCollection, overridesCollection } = require("../lib/db");
+const { calendarRanges } = require("../lib/boardSchedule");
 const { requireAdmin } = require("./adminAuth");
 const { units } = require("../config/units");
 const { rangesOverlap, subtractRanges } = require("../lib/rangeUtils");
@@ -738,6 +739,8 @@ router.get("/admin/calendar", async (req, res) => {
         unitId: u.id,
         unitName: u.name,
         busyRanges: avail ? avail.data().busyRanges || [] : [],
+        // the same dates with blocks shared by platforms taken apart, for display
+        calendarRanges: avail ? calendarRanges(avail.data().busyRanges || [], avail.data().feedRanges || []) : [],
         lastSyncedAt: avail ? avail.data().lastSyncedAt : null,
         feedHealth: avail ? avail.data().feedHealth || {} : {},
         overrides: overridesByUnit[u.id] || []
