@@ -49,6 +49,11 @@ async function getOverrides(unitId) {
 function keepFailedFeeds(result, previous) {
   const failed = Object.entries(result.feedHealth || {}).filter(([, h]) => h && h.ok === false).map(([k]) => k);
   if (!failed.length || !previous || !Array.isArray(previous.busyRanges)) return result;
+  // The Board's per-platform dates are carried over the same way.
+  if (Array.isArray(result.feedRanges)) {
+    const oldFeed = (previous.feedRanges || []).filter(r => failed.includes(r.source));
+    result = { ...result, feedRanges: [...result.feedRanges, ...oldFeed] };
+  }
   const carried = previous.busyRanges
     .filter(r => (r.sources || []).some(s => failed.includes(s)))
     .map(r => ({ start: r.start, end: r.end, source: (r.sources || []).find(s => failed.includes(s)), blocked: r.blocked === true }));

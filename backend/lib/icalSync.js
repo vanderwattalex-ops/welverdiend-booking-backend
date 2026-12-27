@@ -27,7 +27,8 @@ async function fetchFeed(url, sourceLabel) {
           start: toDateOnly(ev.start),
           end: toDateOnly(ev.end),
           source: sourceLabel,
-          blocked: isOwnerBlock(sourceLabel, ev.summary)
+          blocked: isOwnerBlock(sourceLabel, ev.summary),
+          noGuest: isLekkeBlock(sourceLabel, ev.description)
         });
       }
       return { ranges, health: { ok: true, skipped: false, error: null } };
@@ -66,6 +67,16 @@ function toDateOnly(d) {
 function isOwnerBlock(sourceLabel, summary) {
   if (sourceLabel !== "airbnb") return false;
   return /not available|blocked/i.test(String(summary || ""));
+}
+
+/**
+ * Lekkeslaap marks real reservations "BOOKING" and everything else (dates
+ * blocked by hand, or copied from another calendar such as ours) "BLOCKED
+ * DATES". Only used for the Board's feedRanges: busyRanges and the stats
+ * keep treating every Lekkeslaap entry as before.
+ */
+function isLekkeBlock(sourceLabel, description) {
+  return sourceLabel === "lekkeslaap" && /blocked dates/i.test(String(description || ""));
 }
 
 /**
@@ -112,6 +123,10 @@ async function syncUnit(unitConfig, ownConfirmedRanges = []) {
     unitId: unitConfig.id,
     unitName: unitConfig.name,
     busyRanges: merged,
+    // Each platform's own dates before merging. Only the Board tab reads
+    // these (to see a changeover hidden inside a merged block); everything
+    // that decides availability uses busyRanges.
+    feedRanges: external.map(({ start, end, source, blocked, noGuest }) => ({ start, end, source, blocked: blocked === true || noGuest === true })),
     lastSyncedAt: new Date().toISOString(),
     feedHealth: {
       airbnb: airbnb.health,

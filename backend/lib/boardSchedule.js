@@ -15,6 +15,14 @@
 // Any part of the range the imported stays don't cover is kept as an
 // unnamed stay, so nothing booked ever disappears from the list.
 //
+// The sync also merges platforms that overlap each other: Booking.com
+// closes nights sold on Airbnb or Lekkeslaap and reports them as its own,
+// so Booking.com 5→7 over a Lekkeslaap 6→7 is saved as one 5→7 block.
+// Where the sync stored each platform's own dates (feedRanges), the
+// block is taken apart again: Airbnb and Lekkeslaap list real
+// reservations one by one, so their dates win, and Booking.com keeps
+// only the nights nobody else has (5→6 here).
+//
 // Pure functions only (no Firestore), so this can be tested directly.
 
 const { rangesOverlap, subtractRanges } = require("./rangeUtils");
@@ -81,11 +89,26 @@ function unnamedStay(unitId, source, start, end) {
   };
 }
 
+// One merged block -> [{ source, start, end }], one per platform stay.
+// Always covers every night of the block except owner-blocked ones.
+function splitBlock(r, sources, feedRanges) {
+  const clip = feedRanges
+    .filter(f => sources.includes(f.source) && rangesOverlap(f.start, f.end, r.start, r.end))
+    .map(f => ({ source: f.source, blocked: f.blocked === true, start: f.start > r.start ? f.start : r.start, end: f.end < r.end ? f.end : r.end }));
+  const listed = clip.filter(f => !f.blocked && f.source !== "booking.com");
+  const closed = clip.filter(f => !f.blocked && f.source === "booking.com");
+  const out = [...listed, ...subtractRanges(closed, listed)];
+  // Nights no feed entry explains (an older sync, a feed that was down):
+  // kept as before, under the block's first platform.
+  const rest = subtractRanges([{ start: r.start, end: r.end }], clip);
+  return [...out, ...rest.map(p => ({ ...p, source: sources[0], loose: true }))];
+}
+
 /**
  * All stays for one unit: direct bookings + platform ranges, with
  * imported details swapped in for the platform ranges they overlap.
  */
-function unitStays({ unitId, busyRanges = [], bookings = [], details = [] }) {
+function unitStays({ unitId, busyRanges = [], feedRanges = [], bookings = [], details = [] }) {
   const direct = bookings
     .filter(b => b.unitId === unitId && HOLDING.includes(b.status) && b.checkIn && b.checkOut)
     .map(directStay);
@@ -98,14 +121,18 @@ function unitStays({ unitId, busyRanges = [], bookings = [], details = [] }) {
     if (!sources.length) continue;
     // Never draw a platform stay over our own booking's nights (the
     // platform echo of our own export feed, or an overlap).
-    let pieces = subtractRanges([{ start: r.start, end: r.end }], direct.map(s => ({ start: s.checkIn, end: s.checkOut })));
+    let pieces = subtractRanges(splitBlock(r, sources, feedRanges), direct.map(s => ({ start: s.checkIn, end: s.checkOut })));
     if (!pieces.length) continue;
 
     const matched = details.filter(d =>
       d.unitId === unitId && sources.includes(d.source) && rangesOverlap(d.checkIn, d.checkOut, r.start, r.end));
-    matched.forEach(d => { usedDetails.add(d); stays.push(detailStay(d)); });
-    pieces = subtractRanges(pieces, matched.map(d => ({ start: d.checkIn, end: d.checkOut })));
-    pieces.forEach(p => stays.push(unnamedStay(unitId, sources[0], p.start, p.end)));
+    matched.forEach(d => { if (!usedDetails.has(d)) { usedDetails.add(d); stays.push(detailStay(d)); } });
+    // Saved details replace their own platform's stay. Booking.com's dates
+    // also give way to the others' (they may be copies of those bookings).
+    pieces = pieces.flatMap(p => subtractRanges([p], matched
+      .filter(d => d.source === p.source || p.source === "booking.com" || p.loose)
+      .map(d => ({ start: d.checkIn, end: d.checkOut }))));
+    pieces.forEach(p => stays.push(unnamedStay(unitId, p.source, p.start, p.end)));
   }
   return { stays: stays.sort((a, b) => a.checkIn.localeCompare(b.checkIn)), usedDetails };
 }
@@ -120,12 +147,12 @@ function unitStays({ unitId, busyRanges = [], bookings = [], details = [] }) {
  * `unmatched` = imported details that overlap no platform stay on the
  * calendar this month (cancelled, moved, or typed with wrong dates).
  */
-function buildMonth({ month, units, rangesByUnit = {}, bookings = [], details = [] }) {
+function buildMonth({ month, units, rangesByUnit = {}, feedRangesByUnit = {}, bookings = [], details = [] }) {
   const first = month + "-01";
   const next = (() => { const d = new Date(first + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); })();
 
   const perUnit = units.map(u => {
-    const { stays, usedDetails } = unitStays({ unitId: u.id, busyRanges: rangesByUnit[u.id] || [], bookings, details });
+    const { stays, usedDetails } = unitStays({ unitId: u.id, busyRanges: rangesByUnit[u.id] || [], feedRanges: feedRangesByUnit[u.id] || [], bookings, details });
     return { unit: u, stays, usedDetails };
   });
 

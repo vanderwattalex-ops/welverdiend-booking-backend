@@ -16,8 +16,10 @@ router.get("/availability", async (req, res) => {
     // other site visitors. "sources" (which platform) is fine to show.
     const result = units.map(u => {
       const data = byUnit[u.id] || { unitId: u.id, unitName: u.name, busyRanges: [], lastSyncedAt: null };
+      // feedRanges is for the admin Board only
+      const { feedRanges, ...publicData } = data;
       return {
-        ...data,
+        ...publicData,
         busyRanges: (data.busyRanges || []).map(({ start, end, sources }) => ({ start, end, sources }))
       };
     });

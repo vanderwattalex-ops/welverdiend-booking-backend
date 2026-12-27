@@ -28,10 +28,14 @@ async function loadBoard(month) {
     stayDetailsCollection.get()
   ]);
   const rangesByUnit = {};
-  availSnap.forEach(d => { rangesByUnit[d.id] = d.data().busyRanges || []; });
+  const feedRangesByUnit = {};
+  availSnap.forEach(d => {
+    rangesByUnit[d.id] = d.data().busyRanges || [];
+    feedRangesByUnit[d.id] = d.data().feedRanges || [];
+  });
   const bookings = bookingsSnap.docs.map(d => d.data());
   const details = detailsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  return buildMonth({ month, units: units.map(u => ({ id: u.id, name: u.name })), rangesByUnit, bookings, details });
+  return buildMonth({ month, units: units.map(u => ({ id: u.id, name: u.name })), rangesByUnit, feedRangesByUnit, bookings, details });
 }
 
 // GET /api/admin/board?month=2026-12  -> the month list as JSON
