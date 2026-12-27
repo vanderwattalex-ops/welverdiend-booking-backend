@@ -51,6 +51,7 @@
     border:1px solid var(--line);
     border-radius:4px;
     overflow:hidden;
+    overflow:clip; /* like hidden, but lets the Reserve bar stick on phones */
   }
   .wa-header{
     padding:22px 40px 18px;
@@ -165,7 +166,10 @@
   .wa-day.open{background:var(--surface);}
   .wa-day.open:hover{border-color:var(--taupe);}
   .wa-day.busy{background:var(--busy);color:var(--white);opacity:.7;cursor:not-allowed;text-decoration:line-through;}
-  .wa-day.busy.pickable{cursor:pointer;opacity:.85;text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--taupe);}
+  /* The one booked day a stay can still end on: the next guest arrives that afternoon. */
+  .wa-day.busy.pickable{cursor:pointer;opacity:1;text-decoration:none;flex-direction:column;line-height:1.1;background:var(--white);color:var(--ink);border:1.5px dashed var(--taupe-dark);}
+  .wa-day.busy.pickable small,.wa-day.busy.selected small{font-size:10px;color:inherit;}
+  .wa-day.busy.selected{opacity:1;text-decoration:none;flex-direction:column;line-height:1.1;background:var(--taupe-deep);color:var(--white);}
   .wa-day.selected{background:var(--taupe-deep);color:var(--white);font-weight:600;}
   .wa-day.in-range{background:#E4DCC9;}
   .wa-day:focus-visible,.wa-unit-tab:focus-visible{outline:2px solid var(--taupe-deep);outline-offset:2px;}
@@ -181,6 +185,9 @@
     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
   }
   .wa-selection-bar span{font-size:13.5px;}
+  .wa-selection-bar .wa-notice{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--danger);}
+  .wa-bar-actions{display:flex;align-items:center;gap:14px;}
+  .wa-clear{background:none;border:none;padding:8px 0;font-family:'Inter',sans-serif;font-size:13px;color:var(--taupe-deep);text-decoration:underline;cursor:pointer;}
   .wa-btn{
     font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;
     background:var(--taupe-deep);color:var(--white);border:none;
@@ -319,6 +326,8 @@
   @media (max-width: 760px){
     .wa-day{height:44px;}
     .wa-page{padding:14px 10px 30px;}
+    /* Chosen dates and the Reserve button stay in view while the calendar is on screen */
+    .wa-selection-bar{position:sticky;bottom:8px;z-index:20;padding:12px 26px 12px 14px;box-shadow:0 2px 12px rgba(43,42,38,.22);}
     .whatsapp-float{width:52px;height:52px;bottom:16px;right:16px;}
     .whatsapp-float svg{width:26px;height:26px;}
     body{padding-bottom:84px;}
@@ -389,7 +398,10 @@
 
     <div class="wa-selection-bar">
       <span id="wa-selection-text" aria-live="polite">Select your check-in and check-out dates above.</span>
-      <button class="wa-btn" id="wa-open-modal" aria-describedby="wa-selection-text" disabled>Reserve these dates</button>
+      <div class="wa-bar-actions">
+        <button class="wa-btn" id="wa-open-modal" aria-describedby="wa-selection-text" disabled>Reserve these dates</button>
+        <button type="button" class="wa-clear" id="wa-clear" hidden>Clear dates</button>
+      </div>
     </div>
     <ul class="wa-terms" aria-label="Key booking terms">
       <li><b>Free cancellation</b> up to 5 days before check-in. After that, or if you don't arrive, there's no refund. Free date changes if the new dates are open.</li>
@@ -400,7 +412,7 @@
     </ul>
     <p class="wa-terms-link"><a href="/policies.html">Read all house rules &amp; policies</a></p>
     <p class="wa-sync-note" id="wa-sync-note">Availability syncs automatically from Airbnb, Booking.com and Lekkeslaap every 5 minutes.</p>
-    <p class="wa-howto">Choose Unit 1 or Unit 2, then tap your check-in and check-out dates on the calendar. Grey dates are already booked. We confirm your request, and a 50% deposit within 24 hours secures your stay. Both units are self-catering and pet-friendly, at 4 Kenilworth Road, Groenvlei, Bloemfontein.</p>
+    <p class="wa-howto">Choose Unit 1 or Unit 2, then tap your check-in and check-out dates on the calendar. Grey dates are already booked. A day marked “out” can only be your check-out day. We confirm your request, and a 50% deposit within 24 hours secures your stay. Both units are self-catering and pet-friendly, at 4 Kenilworth Road, Groenvlei, Bloemfontein.</p>
   </div>
 
   <div class="wa-footer">Welverdiend Accommodation · 4 Kenilworth Road · 079 118 3173 · bookings@welverdiendaccommodation.com</div>
@@ -512,6 +524,8 @@
     viewMonth: new Date().getMonth(),
     selectStart: null,
     selectEnd: null,
+    notice: "",       // one-line explanation shown under the chosen dates
+    monthMoved: false, // the guest has used the month arrows
     extraSelections: {} // id -> qty (0/false = not selected)
   };
 
@@ -524,6 +538,50 @@
   function isBusy(dateStr, unit){
     if(!unit) return false;
     return (unit.busyRanges||[]).some(r => dateStr >= r.start && dateStr < r.end);
+  }
+
+  function nextDay(dateStr){
+    const d = new Date(dateStr + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+  function isRealDate(s){ const d = new Date(s + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
+  function todayISO(){ const n = new Date(); return toISO(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+  // The next booked night after an open check-in: the latest day that stay can end.
+  function lastCheckOut(start, unit){
+    const starts = ((unit && unit.busyRanges)||[]).map(r => r.start).filter(d => d > start).sort();
+    return starts[0] || null;
+  }
+
+  // First open night from a date on (looks up to two years ahead).
+  function firstOpenNight(from, unit){
+    let d = from;
+    for(let i=0; i<730; i++){ if(!isBusy(d, unit)) return d; d = nextDay(d); }
+    return null;
+  }
+
+  // Start a stay. If the next night is already booked only one night fits, so
+  // set the check-out too: the guest shouldn't have to tap a booked-looking day.
+  function startStay(dateStr, unit, notice){
+    state.selectStart = dateStr;
+    state.selectEnd = null;
+    state.notice = notice || "";
+    if(lastCheckOut(dateStr, unit) === nextDay(dateStr)){
+      state.selectEnd = nextDay(dateStr);
+      state.notice = (notice ? notice + " " : "") + `The next night is already booked, so this is a 1-night stay with check-out on ${fmtDate(state.selectEnd)}.`;
+    }
+  }
+
+  // Don't leave the guest on a month with nothing open: go to the next one that has.
+  function showOpenMonth(){
+    const unit = activeUnit();
+    if(!unit) return;
+    const today = todayISO(), first = toISO(state.viewYear, state.viewMonth, 1);
+    const open = firstOpenNight(first > today ? first : today, unit);
+    if(!open) return;
+    state.viewYear = +open.slice(0, 4);
+    state.viewMonth = +open.slice(5, 7) - 1;
   }
 
   const sourceLabels = { airbnb: "Airbnb", "booking.com": "Booking.com", lekkeslaap: "Lekkeslaap", direct: "Direct booking" };
@@ -573,12 +631,13 @@
         state.activeUnitId = match ? match.unitId : state.units[0].unitId;
         // ?checkin=YYYY-MM-DD from the homepage calendar: pre-select that night if it is still open
         const checkin = params.get("checkin");
-        const now = new Date();
-        if(checkin && /^\d{4}-\d{2}-\d{2}$/.test(checkin) &&
-           checkin >= toISO(now.getFullYear(), now.getMonth(), now.getDate()) && !isBusy(checkin, activeUnit())){
-          state.selectStart = checkin;
+        if(checkin && /^\d{4}-\d{2}-\d{2}$/.test(checkin) && isRealDate(checkin) &&
+           checkin >= todayISO() && !isBusy(checkin, activeUnit())){
+          startStay(checkin, activeUnit());
           state.viewYear = +checkin.slice(0, 4);
           state.viewMonth = +checkin.slice(5, 7) - 1;
+        } else if(!state.monthMoved){
+          showOpenMonth();
         }
       }
       renderUnitTabs();
@@ -655,7 +714,8 @@
       tab.textContent = u.unitName;
       tab.onclick = () => {
         state.activeUnitId = u.unitId;
-        state.selectStart = null; state.selectEnd = null;
+        state.selectStart = null; state.selectEnd = null; state.notice = "";
+        showOpenMonth();
         renderUnitTabs(); renderSyncNote(); renderCalendar(); renderRate(); renderUnitDetails(); renderPromos(); updateSelectionBar();
       };
       wrap.appendChild(tab);
@@ -679,6 +739,8 @@
     const daysInMonth = new Date(y, m+1, 0).getDate();
     const todayStr = toISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
     const unit = activeUnit();
+    // While choosing a check-out: the booked day the stay may still end on
+    const outDay = state.selectStart && !state.selectEnd ? lastCheckOut(state.selectStart, unit) : null;
 
     for(let i=0;i<firstDow;i++){
       const el = document.createElement("div");
@@ -705,21 +767,25 @@
       el.className = cls;
       if(busy) el.title = busyLabel(dateStr, unit);
       const isSelected = dateStr === state.selectStart || dateStr === state.selectEnd;
-      const status = past ? "past" : busy ? "booked" : "available";
+      const canEndHere = busy && dateStr === outDay;
+      const status = past ? "past" : canEndHere ? "available as check-out only" : busy ? "booked" : "available";
       el.setAttribute("aria-label",
         new Date(y, m, d).toLocaleDateString("en-ZA", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) +
         `, ${status}` + (dateStr === state.selectStart ? ", check-in" : "") + (dateStr === state.selectEnd ? ", check-out" : ""));
       if(!past){
         if(!busy){
           el.onclick = () => handleDayClick(dateStr, unit, false);
-        } else if(state.selectStart && !state.selectEnd){
-          // A day inside another booking can still be a valid checkout date —
-          // e.g. checking out the same day the next guest checks in. Let
-          // handleDayClick's overlap check decide; only mark it interactive
-          // while the guest is actively choosing a checkout date.
+        } else if(canEndHere){
+          // Checking out the same day the next guest checks in is fine
           el.classList.add("pickable");
+          el.title = "Check-out only";
           el.onclick = () => handleDayClick(dateStr, unit, true);
         }
+      }
+      if(canEndHere || (busy && dateStr === state.selectEnd)){
+        const tag = document.createElement("small");
+        tag.textContent = "out";
+        el.appendChild(tag);
       }
       if(el.onclick){
         // Clickable days work from the keyboard and read as buttons too
@@ -736,41 +802,63 @@
     if(!unit) return; // availability not loaded yet
     if(!state.selectStart || (state.selectStart && state.selectEnd)){
       if(busy) return; // can't check in on a night that's already booked
-      state.selectStart = dateStr;
-      state.selectEnd = null;
+      startStay(dateStr, unit);
     } else {
       const blocked = dateStr <= state.selectStart ||
         (unit.busyRanges||[]).some(r => r.start < dateStr && r.end > state.selectStart);
       if(blocked){
         if(busy) return; // don't let a click on a genuinely booked day silently restart selection
-        state.selectStart = dateStr;
-        state.selectEnd = null;
+        // Past a booked night: start again from this day, and say why
+        const why = dateStr > state.selectStart
+          ? `The night of ${fmtDate(lastCheckOut(state.selectStart, unit))} is already booked, so we've started again from ${fmtDate(dateStr)}.`
+          : "";
+        startStay(dateStr, unit, why);
       } else {
         state.selectEnd = dateStr;
+        state.notice = "";
       }
     }
     renderCalendar();
     updateSelectionBar();
   }
 
-  function updateSelectionBar(){
-    const btn = $("wa-open-modal");
+  function longDate(d){ return new Date(d + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "long", year: "numeric" }); }
+
+  function renderSelectionText(){
     const text = $("wa-selection-text");
+    let html;
     if(state.selectStart && state.selectEnd){
-      text.textContent = `${state.selectStart} → ${state.selectEnd}`;
-      btn.disabled = false;
-      fetchQuote();
+      html = `${esc(longDate(state.selectStart))} → ${esc(longDate(state.selectEnd))} (${nights()} night${nights()===1?"":"s"})`;
+      if(state.promo) html += `<span class="wa-promo-hit">${esc(state.promo.label)}: you save ${rand(state.promo.amount)}</span>`;
     } else if(state.selectStart){
-      text.textContent = `Check-in: ${state.selectStart} — now pick your check-out date.`;
-      btn.disabled = true;
+      html = `Check-in: ${esc(longDate(state.selectStart))}. Now tap your check-out date.`;
     } else {
-      text.textContent = "Select your check-in and check-out dates above.";
-      btn.disabled = true;
+      const unit = activeUnit(), today = todayISO();
+      const open = unit ? firstOpenNight(today, unit) : null;
+      html = open && open > today
+        ? `${esc(unit.unitName)} is fully booked until ${esc(fmtDate(open))}. Tap your check-in date.`
+        : "Tap your check-in date, then your check-out date.";
     }
+    if(state.notice) html += `<span class="wa-notice">${esc(state.notice)}</span>`;
+    if(text.innerHTML !== html) text.innerHTML = html;
   }
 
-  $("wa-prev").onclick = () => { state.viewMonth--; if(state.viewMonth<0){state.viewMonth=11; state.viewYear--;} renderCalendar(); };
-  $("wa-next").onclick = () => { state.viewMonth++; if(state.viewMonth>11){state.viewMonth=0; state.viewYear++;} renderCalendar(); };
+  function updateSelectionBar(){
+    const ready = !!(state.selectStart && state.selectEnd);
+    $("wa-open-modal").disabled = !ready;
+    $("wa-clear").hidden = !state.selectStart;
+    state.promo = null;
+    renderSelectionText();
+    if(ready) fetchQuote();
+  }
+
+  $("wa-clear").onclick = () => {
+    state.selectStart = null; state.selectEnd = null; state.notice = "";
+    renderCalendar(); updateSelectionBar();
+  };
+
+  $("wa-prev").onclick = () => { state.monthMoved = true; state.viewMonth--; if(state.viewMonth<0){state.viewMonth=11; state.viewYear--;} renderCalendar(); };
+  $("wa-next").onclick = () => { state.monthMoved = true; state.viewMonth++; if(state.viewMonth>11){state.viewMonth=0; state.viewYear++;} renderCalendar(); };
 
   // The long-stay steps and any special running for the selected unit.
   function fmtDate(d){ return new Date(d + "T00:00:00").toLocaleDateString("en-ZA", { day: "numeric", month: "long" }); }
@@ -804,10 +892,7 @@
       const q = await r.json();
       if(seq !== quoteSeq || !q.ok) return;
       state.promo = q.discount || null;
-      if(state.promo){
-        const text = $("wa-selection-text");
-        text.innerHTML = `${esc(ci)} → ${esc(co)}<span class="wa-promo-hit">${esc(state.promo.label)}: you save ${rand(state.promo.amount)}</span>`;
-      }
+      if(state.promo && state.selectStart === ci && state.selectEnd === co) renderSelectionText();
       if($("wa-modal-overlay").classList.contains("show")) renderSummary();
     }catch(e){ /* no discount shown; the server still applies it */ }
   }
@@ -993,7 +1078,7 @@
         $("wa-done").hidden = false;
         $("wa-modal-title").hidden = true; $("wa-modal-sub").hidden = true;
         $("wa-done-close").focus();
-        state.selectStart = null; state.selectEnd = null;
+        state.selectStart = null; state.selectEnd = null; state.notice = "";
         state.extraSelections = {};
         $("wa-booking-form").reset();
         $("wa-pet-details-wrap").classList.remove("show");
