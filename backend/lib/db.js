@@ -30,6 +30,8 @@ const rentInvoicesCollection = firestore.collection("rentInvoices");
 // calendar feeds only carry dates, so this is where the rest lives. Read
 // by the Board tab only: nothing here blocks dates or sends emails.
 const stayDetailsCollection = firestore.collection("stayDetails");
+// Changeover days the owner marked inside a joined Booking.com block (display only)
+const staySplitsCollection = firestore.collection("staySplits");
 
 module.exports = {
   firestore,
@@ -42,5 +44,6 @@ module.exports = {
   settingsCollection,
   pageviewsCollection,
   rentInvoicesCollection,
-  stayDetailsCollection
+  stayDetailsCollection,
+  staySplitsCollection
 };

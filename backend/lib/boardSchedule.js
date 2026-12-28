@@ -105,6 +105,44 @@ function splitBlock(r, sources, feedRanges) {
 }
 
 /**
+ * Cuts one Booking.com stay at the changeover days inside it. Only days are
+ * stored, never ranges: a cut can't add, move or hide a night, and one that no
+ * longer falls inside a block (nights passed, booking cancelled) does nothing.
+ */
+function cutAt(piece, dates) {
+  const inside = [...new Set(dates)].filter(d => d > piece.start && d < piece.end).sort();
+  const edges = [piece.start, ...inside, piece.end];
+  return edges.slice(1).map((end, i) => ({ ...piece, start: edges[i], end }));
+}
+
+const cutsFor = (splits, unitId) => splits.filter(s => s.unitId === unitId).map(s => s.date);
+
+/**
+ * Adds the owner's changeover days and saved guest details to the Calendar
+ * tab's ranges, so it shows the same separate Booking.com stays as the Board.
+ */
+function withSplits(ranges, { unitId, splits = [], details = [] }) {
+  const cuts = cutsFor(splits, unitId);
+  const mine = details.filter(d => d.unitId === unitId);
+  return ranges.flatMap(r => {
+    const sources = r.sources || [];
+    if (r.blocked || sources.length !== 1) return [r];
+    const own = mine.filter(d => d.source === sources[0]);
+    let pieces = [r];
+    if (sources[0] === "booking.com" && nights(r.start, r.end) > 1) {
+      const fixed = own.flatMap(d => [d.checkIn, d.checkOut]).filter(d => d > r.start && d < r.end);
+      const block = { start: r.start, end: r.end, cuts: cuts.filter(d => d > r.start && d < r.end), fixed: [...new Set(fixed)] };
+      pieces = cutAt(r, [...cuts, ...fixed]).map(p => ({ ...p, block }));
+    }
+    // checkIn may be earlier: Booking.com drops nights that have passed
+    return pieces.map(p => {
+      const guest = own.find(d => d.checkIn <= p.start && d.checkOut === p.end);
+      return guest ? { ...p, guest } : p;
+    });
+  });
+}
+
+/**
  * The busy ranges as the Calendar tab draws them: a block that two or more
  * platforms share is shown as each platform's own stay. Display only --
  * availability keeps using busyRanges. Blocks that include one of our own
@@ -134,7 +172,8 @@ function calendarRanges(busyRanges = [], feedRanges = []) {
  * All stays for one unit: direct bookings + platform ranges, with
  * imported details swapped in for the platform ranges they overlap.
  */
-function unitStays({ unitId, busyRanges = [], feedRanges = [], bookings = [], details = [] }) {
+function unitStays({ unitId, busyRanges = [], feedRanges = [], bookings = [], details = [], splits = [] }) {
+  const cuts = cutsFor(splits, unitId);
   const direct = bookings
     .filter(b => b.unitId === unitId && HOLDING.includes(b.status) && b.checkIn && b.checkOut)
     .map(directStay);
@@ -158,7 +197,11 @@ function unitStays({ unitId, busyRanges = [], feedRanges = [], bookings = [], de
     pieces = pieces.flatMap(p => subtractRanges([p], matched
       .filter(d => d.source === p.source || p.source === "booking.com" || p.loose)
       .map(d => ({ start: d.checkIn, end: d.checkOut }))));
-    pieces.forEach(p => stays.push(unnamedStay(unitId, p.source, p.start, p.end)));
+    pieces.forEach(p => {
+      if (p.source !== "booking.com" || nights(p.start, p.end) < 2) return stays.push(unnamedStay(unitId, p.source, p.start, p.end));
+      const block = { start: p.start, end: p.end, cuts: cuts.filter(d => d > p.start && d < p.end), fixed: [] };
+      cutAt(p, cuts).forEach(c => stays.push({ ...unnamedStay(unitId, c.source, c.start, c.end), block }));
+    });
   }
   return { stays: stays.sort((a, b) => a.checkIn.localeCompare(b.checkIn)), usedDetails };
 }
@@ -173,12 +216,12 @@ function unitStays({ unitId, busyRanges = [], feedRanges = [], bookings = [], de
  * `unmatched` = imported details that overlap no platform stay on the
  * calendar this month (cancelled, moved, or typed with wrong dates).
  */
-function buildMonth({ month, units, rangesByUnit = {}, feedRangesByUnit = {}, bookings = [], details = [] }) {
+function buildMonth({ month, units, rangesByUnit = {}, feedRangesByUnit = {}, bookings = [], details = [], splits = [] }) {
   const first = month + "-01";
   const next = (() => { const d = new Date(first + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); })();
 
   const perUnit = units.map(u => {
-    const { stays, usedDetails } = unitStays({ unitId: u.id, busyRanges: rangesByUnit[u.id] || [], feedRanges: feedRangesByUnit[u.id] || [], bookings, details });
+    const { stays, usedDetails } = unitStays({ unitId: u.id, busyRanges: rangesByUnit[u.id] || [], feedRanges: feedRangesByUnit[u.id] || [], bookings, details, splits });
     return { unit: u, stays, usedDetails };
   });
 
@@ -226,6 +269,21 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const text = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
 const count = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 && n < 50 ? n : null; };
 
+/**
+ * Checks a "split this block" request: { unitId, start, end, dates }. The
+ * dates replace every changeover day saved between start and end.
+ */
+function cleanSplit(raw, units, busyRanges = []) {
+  const { unitId, start, end, dates } = raw || {};
+  if (!units.some(u => u.id === unitId)) return { error: "Unknown unit" };
+  if (!isDate(start) || !isDate(end) || start >= end) return { error: "Bad dates" };
+  if (!Array.isArray(dates) || dates.length > 366 || !dates.every(d => isDate(d) && d > start && d < end)) return { error: "Pick changeover days inside the booking" };
+  if (!busyRanges.some(r => (r.sources || []).includes("booking.com") && r.start <= start && r.end >= end)) {
+    return { error: "This booking has changed on Booking.com. Refresh the page and try again." };
+  }
+  return { value: { unitId, start, end, dates: [...new Set(dates)].sort() } };
+}
+
 function cleanDetail(raw, units) {
   if (!raw || typeof raw !== "object") return { error: "Not a stay record" };
   const unitId = normaliseUnit(raw.unitId || raw.unit, units);
@@ -262,4 +320,4 @@ function detailDocId(d) {
   return key.toLowerCase().replace(/[^a-z0-9|.-]/g, "-").replace(/[|/]/g, "_");
 }
 
-module.exports = { buildMonth, unitStays, calendarRanges, cleanDetail, detailDocId, normaliseSource, SOURCES, nights };
+module.exports = { buildMonth, unitStays, calendarRanges, withSplits, cleanSplit, cleanDetail, detailDocId, normaliseSource, SOURCES, nights };

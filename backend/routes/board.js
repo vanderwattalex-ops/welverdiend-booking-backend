@@ -2,8 +2,8 @@ const express = require("express");
 const router = express.Router();
 const { requireAdmin } = require("./adminAuth");
 const { units } = require("../config/units");
-const { availabilityCollection, bookingsCollection, stayDetailsCollection } = require("../lib/db");
-const { buildMonth, cleanDetail, detailDocId } = require("../lib/boardSchedule");
+const { availabilityCollection, bookingsCollection, stayDetailsCollection, staySplitsCollection } = require("../lib/db");
+const { buildMonth, cleanDetail, cleanSplit, detailDocId } = require("../lib/boardSchedule");
 const { generateBoardPdf } = require("../lib/boardPdf");
 
 // -----------------------------------------------------------------
@@ -22,10 +22,11 @@ const { generateBoardPdf } = require("../lib/boardPdf");
 const isMonth = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(s || ""));
 
 async function loadBoard(month) {
-  const [availSnap, bookingsSnap, detailsSnap] = await Promise.all([
+  const [availSnap, bookingsSnap, detailsSnap, splitsSnap] = await Promise.all([
     availabilityCollection.get(),
     bookingsCollection.where("status", "in", ["awaiting_payment", "submitted", "confirmed"]).get(),
-    stayDetailsCollection.get()
+    stayDetailsCollection.get(),
+    staySplitsCollection.get()
   ]);
   const rangesByUnit = {};
   const feedRangesByUnit = {};
@@ -35,7 +36,7 @@ async function loadBoard(month) {
   });
   const bookings = bookingsSnap.docs.map(d => d.data());
   const details = detailsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  return buildMonth({ month, units: units.map(u => ({ id: u.id, name: u.name })), rangesByUnit, feedRangesByUnit, bookings, details });
+  return buildMonth({ month, units: units.map(u => ({ id: u.id, name: u.name })), rangesByUnit, feedRangesByUnit, bookings, details, splits: splitsSnap.docs.map(d => d.data()) });
 }
 
 // GET /api/admin/board?month=2026-12  -> the month list as JSON
@@ -122,6 +123,33 @@ router.put("/admin/stay-details/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("[board] update detail failed:", err);
     res.status(500).json({ ok: false, error: "Could not save" });
+  }
+});
+
+// POST /api/admin/stay-splits   body: { unitId, start, end, dates: ["2026-12-29"] }
+// Marks where one Booking.com guest leaves and the next arrives inside a
+// block Booking.com joined together. An empty list joins it again. Display
+// only: the calendar's booked dates are not touched.
+router.post("/admin/stay-splits", requireAdmin, async (req, res) => {
+  try {
+    const unitId = String((req.body && req.body.unitId) || "");
+    const avail = units.some(u => u.id === unitId) ? await availabilityCollection.doc(unitId).get() : null;
+    const r = cleanSplit(req.body, units, avail && avail.exists ? avail.data().busyRanges || [] : []);
+    if (r.error) return res.status(400).json({ ok: false, error: r.error });
+    const { start, end, dates } = r.value;
+    const saved = await staySplitsCollection.where("unitId", "==", unitId).get();
+    const batch = staySplitsCollection.firestore.batch();
+    saved.docs.forEach(d => {
+      const { date } = d.data();
+      if (date > start && date < end && !dates.includes(date)) batch.delete(d.ref);
+    });
+    const now = new Date().toISOString();
+    dates.forEach(date => batch.set(staySplitsCollection.doc(`${unitId}_${date}`), { unitId, date, updatedAt: now }));
+    await batch.commit();
+    res.json({ ok: true, dates });
+  } catch (err) {
+    console.error("[board] split failed:", err);
+    res.status(500).json({ ok: false, error: "Could not save the split" });
   }
 });
 

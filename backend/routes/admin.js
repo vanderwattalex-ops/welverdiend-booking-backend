@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { bookingsCollection, bucket, siteAssetsBucket, availabilityCollection, overridesCollection } = require("../lib/db");
-const { calendarRanges } = require("../lib/boardSchedule");
+const { bookingsCollection, bucket, siteAssetsBucket, availabilityCollection, overridesCollection, stayDetailsCollection, staySplitsCollection } = require("../lib/db");
+const { calendarRanges, withSplits } = require("../lib/boardSchedule");
 const { requireAdmin } = require("./adminAuth");
 const { units } = require("../config/units");
 const { rangesOverlap, subtractRanges } = require("../lib/rangeUtils");
@@ -727,6 +727,12 @@ router.get("/admin/calendar", async (req, res) => {
   try {
     const availSnap = await availabilityCollection.get();
     const overridesSnap = await overridesCollection.get();
+    // Extras for display: if they can't be read, the calendar still loads.
+    const [splits, details] = await Promise.all([staySplitsCollection, stayDetailsCollection].map(c =>
+      c.get().then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(err => {
+        console.error("[admin] calendar extras failed:", err.message);
+        return [];
+      })));
     const overridesByUnit = {};
     overridesSnap.forEach(doc => {
       const o = { id: doc.id, ...doc.data() };
@@ -740,7 +746,7 @@ router.get("/admin/calendar", async (req, res) => {
         unitName: u.name,
         busyRanges: avail ? avail.data().busyRanges || [] : [],
         // the same dates with blocks shared by platforms taken apart, for display
-        calendarRanges: avail ? calendarRanges(avail.data().busyRanges || [], avail.data().feedRanges || []) : [],
+        calendarRanges: avail ? withSplits(calendarRanges(avail.data().busyRanges || [], avail.data().feedRanges || []), { unitId: u.id, splits, details }) : [],
         lastSyncedAt: avail ? avail.data().lastSyncedAt : null,
         feedHealth: avail ? avail.data().feedHealth || {} : {},
         overrides: overridesByUnit[u.id] || []

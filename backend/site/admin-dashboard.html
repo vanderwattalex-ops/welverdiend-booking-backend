@@ -104,6 +104,12 @@
   .bar-requested.cal-chip{line-height:14px;}
   .cal-detail .row{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
   .cal-detail .row:last-child{border-bottom:none;}
+  .cal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .cal-actions button,.sp-days button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  .sp-days{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;max-height:220px;overflow:auto;}
+  .sp-days button[aria-pressed="true"],.cal-actions button.main{background:#4A4436;border-color:#4A4436;color:#fff;}
+  .sp-days button:disabled,.cal-actions button:disabled{opacity:.6;cursor:default;}
+  .sp-list{margin:0;padding-left:20px;font-size:14px;line-height:1.7;}
   .cal-detail .k{flex:0 0 96px;color:var(--ink-soft);font-size:12.5px;}
   .cal-detail .status{display:inline-block;padding:3px 9px;border-radius:4px;font-size:12px;font-weight:600;margin-bottom:8px;}
   .tl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:12px;color:var(--ink-soft);}
@@ -2218,7 +2224,7 @@
       const names = ota.map(s => sourceLabels[s] || s).join(" + ");
       bars.push(r.blocked
         ? { start: r.start, end: r.end, cls: "bar-block", label: "Blocked", title: `Blocked on ${names} (not a guest booking)`, what: `Blocked on ${names}`, names, unit, details: r.details }
-        : { start: r.start, end: r.end, cls: "bar-ota", label: names, title: `Booked on ${names}`, what: `Booked on ${names}`, guest: names, names, unit, details: r.details, alsoClosed: r.alsoClosed });
+        : { start: r.start, end: r.end, cls: "bar-ota", label: names, title: `Booked on ${names}`, what: `Booked on ${names}`, guest: names, names, unit, details: r.details, alsoClosed: r.alsoClosed, block: r.block, saved: r.guest, source: ota.length === 1 ? ota[0] : null });
     });
     (allBookings || []).filter(b => b.unitId === unit.unitId).forEach(b => {
       const st = payState(b);
@@ -2305,18 +2311,86 @@
         + row("Notes", b.notes ? esc(b.notes) : "");
     } else {
       title = bar.cls === "bar-block" ? "Blocked dates" : `${bar.names} booking`;
+      const g = bar.saved;
       body = row("Unit", esc(bar.unit.unitName)) + row("Dates", dates)
+        + (g ? row("Guest", esc(g.guestName)) + row("Guests", bdGuests(g)) + row("Pets", g.pets === null ? "" : bdPets(g))
+          + row("Phone", esc(g.phone)) + row("Arriving", esc(g.arrivalTime)) + row("Notes", esc(g.notes)) : "")
         + row("Details", (bar.details || []).length ? bar.details.map(esc).join("<br>") : "")
         + `<p style="margin:10px 0 0;">${bar.cls === "bar-block"
           ? `These dates were closed on ${esc(bar.names)}. It isn't a guest booking.`
           : `Guest details and payment for this one are on ${esc(bar.names)}.`}</p>`
-        + (bar.alsoClosed ? `<p style="margin:8px 0 0;">Booking.com also has these nights closed. That's normal: it copies bookings from your other calendars. Only if you have a Booking.com guest for the same nights is it a double booking.</p>` : "");
+        + (bar.alsoClosed ? `<p style="margin:8px 0 0;">Booking.com also has these nights closed. That's normal: it copies bookings from your other calendars. Only if you have a Booking.com guest for the same nights is it a double booking.</p>` : "")
+        + (bar.block && nights > 1 ? `<p style="margin:8px 0 0;">Booking.com joins back-to-back bookings, so this may be more than one guest.</p>` : "")
+        + (bar.cls === "bar-ota" && bar.source ? `<div class="cal-actions">${bar.block ? `<button type="button" id="cal-split">${bar.block.cuts.length ? "Change the split" : "Split into separate bookings"}</button>` : ""}<button type="button" id="cal-guest">${g ? "Edit guest details" : "Add guest details"}</button></div>` : "");
     }
     document.getElementById("cal-title").textContent = title;
     document.getElementById("cal-body").innerHTML = `<div class="cal-detail"><span class="status ${bar.cls}">${esc(bar.what)}</span>${body}</div>`;
+    const splitBtn = document.getElementById("cal-split"), guestBtn = document.getElementById("cal-guest");
+    if(splitBtn) splitBtn.onclick = () => openSplit(bar.unit.unitId, bar.unit.unitName, bar.block);
+    if(guestBtn) guestBtn.onclick = () => {
+      closeStayDetail();
+      boardState.units = calendarUnits.map(u => ({ id: u.unitId, name: u.unitName }));
+      openBoardForm(bar.saved || { unitId: bar.unit.unitId, source: bar.source, checkIn: bar.start, checkOut: bar.end });
+    };
     const openBtn = document.getElementById("cal-open");
     openBtn.hidden = !b;
     openBtn.onclick = () => { closeStayDetail(); openBookingCard(bar.bookingId); };
+    document.getElementById("cal-overlay").classList.add("show");
+  }
+  // After a split or saved guest details: redraw whichever screen is showing.
+  function reloadStays(){
+    if(!document.getElementById("live-screen").hidden) return refreshLive();
+    const tab = document.querySelector(".tabs button.active").dataset.tab;
+    return tab === "calendar" ? loadCalendar() : loadBoard();
+  }
+
+  // Booking.com sends back-to-back bookings as one block. Here the owner taps
+  // the days one guest leaves and the next arrives. Used by Calendar and Board.
+  function openSplit(unitId, unitName, block){
+    const fixed = block.fixed || [];
+    const picked = new Set(block.cuts);
+    const days = [];
+    for(let d = addDays(block.start, 1); d < block.end; d = addDays(d, 1)) days.push(d);
+    document.getElementById("cal-title").textContent = "Split this Booking.com block";
+    document.getElementById("cal-open").hidden = true;
+    document.getElementById("cal-body").innerHTML = `
+      <p style="margin:0;">${esc(unitName)}, ${esc(dayName(block.start))} → ${esc(dayName(block.end))}. Tap each day one guest leaves and the next one arrives.</p>
+      <div class="sp-days">${days.map(d => `<button type="button" data-sp="${d}" aria-pressed="${picked.has(d) || fixed.includes(d)}"${fixed.includes(d) ? " disabled" : ""}>${esc(dayName(d))}</button>`).join("")}</div>
+      ${fixed.length ? `<p class="range-source">Greyed days come from guest details you saved. Change those under Edit guest details.</p>` : ""}
+      <ol class="sp-list" id="sp-list"></ol>
+      <p class="range-source">Only changes what you see here. The dates stay booked and nothing is sent to Booking.com.</p>
+      <div class="cal-actions"><button type="button" class="main" id="sp-save">Save</button></div>
+      <div class="settings-msg" id="sp-msg" role="status"></div>`;
+    const show = () => {
+      const edges = [block.start, ...[...new Set([...picked, ...fixed])].sort(), block.end];
+      document.getElementById("sp-list").innerHTML = edges.slice(1).map((end, i) => {
+        const n = dayDiff(edges[i], end);
+        return `<li>${esc(dayName(edges[i]))} → ${esc(dayName(end))} · ${n} night${n === 1 ? "" : "s"}</li>`;
+      }).join("");
+    };
+    show();
+    document.querySelectorAll("[data-sp]").forEach(btn => btn.onclick = () => {
+      const d = btn.dataset.sp;
+      picked.has(d) ? picked.delete(d) : picked.add(d);
+      btn.setAttribute("aria-pressed", picked.has(d));
+      show();
+    });
+    const save = document.getElementById("sp-save"), msg = document.getElementById("sp-msg");
+    save.onclick = async () => {
+      save.disabled = true;
+      msg.className = "settings-msg"; msg.textContent = "Saving…";
+      let data;
+      try{
+        const res = await fetch(`${API_BASE}/api/admin/stay-splits`, {
+          method: "POST", headers: { "x-admin-token": token(), "Content-Type": "application/json" },
+          body: JSON.stringify({ unitId, start: block.start, end: block.end, dates: [...picked].sort() })
+        });
+        data = await res.json();
+      }catch(e){ data = { ok: false, error: "Could not reach the server." }; }
+      if(!data.ok){ save.disabled = false; msg.className = "settings-msg error"; msg.textContent = data.error || "Could not save the split."; return; }
+      closeStayDetail();
+      reloadStays();
+    };
     document.getElementById("cal-overlay").classList.add("show");
   }
   function closeStayDetail(){ document.getElementById("cal-overlay").classList.remove("show"); }
@@ -4277,7 +4351,8 @@
         s.status === "awaiting_payment" ? "deposit not paid yet" : ""].filter(Boolean);
       lines.push(`<div class="bd-line"><span class="tag in">IN</span><span class="txt">${bits.join(" · ")} ${bdEditBtn(u.unitId, s)}
         ${s.notes ? `<div class="range-source">Note: ${esc(s.notes)}</div>` : ""}
-        ${s.maybeSeveral ? `<div class="warn">Booking.com joins back-to-back stays — this may be more than one guest. Add each guest's details to split it.</div>` : ""}</span></div>`);
+        ${s.maybeSeveral ? `<div class="warn">Booking.com joins back-to-back stays — this may be more than one guest.</div>` : ""}
+        ${s.block ? `<button type="button" class="bd-add" data-split-unit="${escAttr(u.unitId)}" data-split-name="${escAttr(u.unitName)}" data-split="${escAttr(JSON.stringify(s.block))}">${s.block.cuts.length ? "Change the split" : "Split into separate bookings"}</button>` : ""}</span></div>`);
     });
     if(!lines.length && u.staying) lines.push(`<div class="bd-line muted"><span class="tag">—</span><span class="txt">Staying: ${esc(bdLabel(u.staying.source))} · ${bdName(u.staying)}, out ${esc(dayName(u.staying.checkOut))}</span></div>`);
     if(!lines.length) lines.push(`<div class="bd-line muted"><span class="tag">—</span><span class="txt">Empty</span></div>`);
@@ -4337,7 +4412,8 @@
     });
     document.getElementById("bd-pdf").onclick = e => downloadBoardPdf(e.currentTarget);
     document.getElementById("bd-pdf-list").onclick = e => downloadBoardPdf(e.currentTarget);
-    el.querySelectorAll(".bd-add").forEach(b => b.onclick = () => {
+    el.querySelectorAll("[data-split]").forEach(b => b.onclick = () => openSplit(b.dataset.splitUnit, b.dataset.splitName, JSON.parse(b.dataset.split)));
+    el.querySelectorAll(".bd-add[data-bd-unit]").forEach(b => b.onclick = () => {
       const existing = b.dataset.bdId && boardState.details.find(d => d.id === b.dataset.bdId);
       openBoardForm(existing || { unitId: b.dataset.bdUnit, source: b.dataset.bdSource, checkIn: b.dataset.bdIn, checkOut: b.dataset.bdOut });
     });
@@ -4446,7 +4522,7 @@
       const data = await res.json();
       if(!data.ok || (data.errors && data.errors.length)){ msg.textContent = data.error || data.errors.join(" ").replace(/^Row 1: /, ""); return; }
       closeBoardForm();
-      loadBoard();
+      reloadStays();
     }catch(e){ msg.textContent = "Could not reach the server."; }
   }
 
