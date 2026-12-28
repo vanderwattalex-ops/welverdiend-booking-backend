@@ -114,8 +114,10 @@ router.get("/admin/booking-stats", async (req, res) => {
     const ota = [];
     availSnap.docs.forEach(doc => {
       const unitId = doc.id;
-      const busyRanges = doc.data().busyRanges || [];
-      busyRanges.forEach(range => {
+      // Taken apart per platform, so Booking.com 5→6 and Lekkeslaap 6→7 are
+      // two stays even though Booking.com has all of 5→7 closed.
+      const stays = calendarRanges(doc.data().busyRanges || [], doc.data().feedRanges || []);
+      stays.forEach(range => {
         // A single stay can block more than one platform's calendar at once
         // (e.g. a channel-manager sync, or a host-side block mirrored across
         // sites) — mergeRanges() already folds that overlap into one range
@@ -154,7 +156,7 @@ router.get("/admin/booking-stats", async (req, res) => {
     // the permanent history (lib/bookingHistory.js), with the live calendar
     // only filling in anything history hasn't recorded yet. If history
     // can't be read, the live calendar is used on its own, as before.
-    const recorded = await getRecordedStays().catch(err => {
+    const recorded = await getRecordedStays(direct.map(b => ({ unitId: b.unitId, start: b.checkIn, end: b.checkOut }))).catch(err => {
       console.error("[admin] booking history unavailable:", err.message);
       return null;
     });
@@ -169,6 +171,18 @@ router.get("/admin/booking-stats", async (req, res) => {
       });
       ota.push(...fromHistory);
     }
+
+    // Joined Booking.com blocks the owner split on the Calendar or Board, and
+    // guest names saved there. Without them the stats still load.
+    const [splits, details] = await Promise.all([staySplitsCollection, stayDetailsCollection].map(c =>
+      c.get().then(s => s.docs.map(d => d.data())).catch(err => {
+        console.error("[admin] booking-stats extras failed:", err.message);
+        return [];
+      })));
+    const separate = ota.flatMap(b =>
+      withSplits([{ start: b.checkIn, end: b.checkOut, sources: [b.source], blocked: b.blocked }], { unitId: b.unitId, splits, details })
+        .map(p => ({ ...b, id: `${p.start}_${b.unitId}_${b.source}`, checkIn: p.start, checkOut: p.end, guestName: p.guest ? p.guest.guestName : "" })));
+
     function historyEntry(s) {
       const source = (s.sources || [])[0];
       return {
@@ -184,7 +198,7 @@ router.get("/admin/booking-stats", async (req, res) => {
       };
     }
 
-    const bookings = [...direct, ...ota].sort((a, b) => (a.checkIn || "").localeCompare(b.checkIn || ""));
+    const bookings = [...direct, ...separate].sort((a, b) => (a.checkIn || "").localeCompare(b.checkIn || ""));
     res.json({ ok: true, bookings });
   } catch (err) {
     console.error("[admin] booking-stats failed:", err);

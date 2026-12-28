@@ -1,5 +1,6 @@
 const { firestore, settingsCollection } = require("./db");
-const { rangesOverlap } = require("./rangeUtils");
+const { rangesOverlap, subtractRanges } = require("./rangeUtils");
+const { calendarRanges } = require("./boardSchedule");
 
 // -----------------------------------------------------------------
 // A permanent record of every Airbnb / Booking.com / Lekkeslaap stay the
@@ -17,6 +18,13 @@ const { rangesOverlap } = require("./rangeUtils");
 //   replaced   left the feed while an overlapping range is live (dates
 //              changed, or a later sync re-merged it differently)
 //
+// Each platform's own stay is recorded separately, even where Booking.com
+// has the same nights closed. (Until 28 Dec 2026 the joined block was
+// recorded instead. Once Booking.com dropped the nights already passed,
+// what was left matched another platform's stay, and the whole block was
+// marked "replaced": Unit 1's 23→26 Dec went missing from the stats.
+// restoreStarted() below brings such nights back when reading.)
+//
 // Direct bookings aren't recorded — they live in `bookings` for good.
 // Nothing here blocks dates or feeds the calendar.
 // -----------------------------------------------------------------
@@ -24,9 +32,12 @@ const { rangesOverlap } = require("./rangeUtils");
 const bookingHistoryCollection = firestore.collection("bookingHistory");
 const BACKFILL_DOC = settingsCollection.doc("bookingHistory");
 
-function todaySA() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+const isCopy = r => String(r.sources || "") === "booking.com";
+
+function dateSA(when) {
+  return new Date(when).toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
 }
+const todaySA = () => dateSA(Date.now());
 
 function historyKey(unitId, r) {
   return `${unitId}_${r.start}_${r.end}`;
@@ -56,11 +67,17 @@ function planHistoryWrites(unitId, busyRanges, existing, today, nowIso) {
       // in-progress stay, so 26 Sep → 2 Oct comes back as 27 Sep → 2 Oct
       // the next day. That's the same stay, not a new one — carry it on
       // under its original check-in instead of losing the earlier nights.
-      const parent = active.find(d => d.start < r.start && r.start <= today && d.end > r.start && !seen.has(d.id));
+      // Only within one platform (or a Booking.com copy of the stay).
+      const parent = active.find(d => d.start < r.start && r.start <= today && d.end > r.start && !seen.has(d.id)
+        && (d.blocked === true) === (r.blocked === true)
+        && (String(d.sources) === String(r.sources) || isCopy(r)));
       if (parent) { id = parent.id; prev = parent; }
     }
     seen.add(id);
-    const data = { unitId, start: prev ? prev.start : r.start, end: r.end, sources: r.sources || [], blocked: r.blocked === true, status: "live", lastSeenAt: nowIso };
+    // Airbnb can drop a stay from its feed while Booking.com still has its
+    // copy of those nights closed. It is still the Airbnb guest.
+    const keepSource = prev && !prev.blocked && isCopy(r) && prev.start <= today && ["live", "kept"].includes(prev.status) && (prev.sources || []).length === 1;
+    const data = { unitId, start: prev ? prev.start : r.start, end: r.end, sources: keepSource ? prev.sources : r.sources || [], blocked: r.blocked === true, status: "live", lastSeenAt: nowIso };
     if (!prev) data.firstSeenAt = nowIso;
     if (!prev || prev.status !== "live" || prev.end !== data.end || prev.blocked !== data.blocked || String(prev.sources) !== String(data.sources)) {
       writes.push({ id, data });
@@ -87,10 +104,10 @@ function planHistoryWrites(unitId, busyRanges, existing, today, nowIso) {
 /**
  * Called after every sync of a unit. Never allowed to fail the sync.
  */
-async function recordBookingHistory(unitId, busyRanges) {
+async function recordBookingHistory(unitId, busyRanges, feedRanges) {
   const snap = await bookingHistoryCollection.where("unitId", "==", unitId).get();
   const existing = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  const writes = planHistoryWrites(unitId, busyRanges, existing, todaySA(), new Date().toISOString());
+  const writes = planHistoryWrites(unitId, calendarRanges(busyRanges, feedRanges), existing, todaySA(), new Date().toISOString());
   if (!writes.length) return;
   const batch = firestore.batch();
   writes.forEach(w => batch.set(bookingHistoryCollection.doc(w.id), w.data, { merge: true }));
@@ -154,12 +171,37 @@ function foldStays(records) {
   return out;
 }
 
-/** Every OTA stay on record — still in the feed or already dropped by it. */
-async function getRecordedStays() {
-  await backfillFromReviewStays()
-    .catch(err => console.error("[bookingHistory] reviewStays backfill failed:", err.message));
-  const snap = await bookingHistoryCollection.where("status", "in", ["live", "kept"]).get();
-  return foldStays(snap.docs.map(d => d.data()).filter(s => !(s.sources || []).includes("direct")));
+/**
+ * Nights of "replaced" records that had already been slept when the record
+ * was replaced and that no other stay covers: a real stay, not a changed
+ * one. `taken` = every other known stay ({ unitId, start, end }), our own
+ * bookings included. Records replaced before their check-in are left out.
+ */
+function restoreStarted(replaced, taken) {
+  const out = [];
+  [...replaced].sort((a, b) => String(b.leftFeedAt).localeCompare(String(a.leftFeedAt))).forEach(d => {
+    if (d.blocked || !d.leftFeedAt) return;
+    const left = dateSA(d.leftFeedAt);
+    const end = d.end < left ? d.end : left;
+    if (d.start >= end) return;
+    const others = [...taken, ...out].filter(t => t.unitId === d.unitId);
+    subtractRanges([{ start: d.start, end }], others)
+      .forEach(p => out.push({ unitId: d.unitId, start: p.start, end: p.end, sources: [(d.sources || [])[0]], blocked: false }));
+  });
+  return out;
 }
 
-module.exports = { recordBookingHistory, getRecordedStays, planHistoryWrites, foldStays, historyKey };
+/**
+ * Every OTA stay on record — still in the feed or already dropped by it.
+ * `direct` = our own bookings, whose nights are never given to a platform.
+ */
+async function getRecordedStays(direct = []) {
+  await backfillFromReviewStays()
+    .catch(err => console.error("[bookingHistory] reviewStays backfill failed:", err.message));
+  const snap = await bookingHistoryCollection.where("status", "in", ["live", "kept", "replaced"]).get();
+  const docs = snap.docs.map(d => d.data()).filter(s => !(s.sources || []).includes("direct"));
+  const stays = foldStays(docs.filter(s => s.status !== "replaced"));
+  return [...stays, ...restoreStarted(docs.filter(s => s.status === "replaced"), [...stays, ...direct])];
+}
+
+module.exports = { recordBookingHistory, getRecordedStays, restoreStarted, planHistoryWrites, foldStays, historyKey };

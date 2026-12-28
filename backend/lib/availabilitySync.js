@@ -80,7 +80,7 @@ async function syncUnitAndSave(unitId) {
   await recordStartedStays(unitId, result.busyRanges)
     .catch(err => console.error("[availabilitySync] recording stays for reviews failed:", err.message));
   // Same for booking stats: keep every OTA stay after the feed drops it.
-  await recordBookingHistory(unitId, result.busyRanges)
+  await recordBookingHistory(unitId, result.busyRanges, result.feedRanges)
     .catch(err => console.error("[availabilitySync] recording booking history failed:", err.message));
   return result;
 }
