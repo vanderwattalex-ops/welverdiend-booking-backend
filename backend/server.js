@@ -56,6 +56,16 @@ app.use((req, res, next) => {
 });
 
 
+// Old Squarespace-era addresses without ".html" (/contact, /about ...) used to
+// 404. Send them permanently to the page that replaced them, keeping any query
+// string. An explicit list on purpose: /unit1 and /unit2 are the guest guides,
+// and an unknown address must still get a real 404.
+const OLD_PAGES = /^\/(about|contact|faq|location|pets|policies|reviews|wildlife)\/?$/i;
+app.get(OLD_PAGES, (req, res) => {
+  const q = req.originalUrl.indexOf("?");
+  res.redirect(301, "/" + req.path.match(OLD_PAGES)[1].toLowerCase() + ".html" + (q >= 0 ? req.originalUrl.slice(q) : ""));
+});
+
 // llms.txt, the live sitemap, icons, IndexNow key (see routes/seo.js).
 app.use(require("./routes/seo"));
 

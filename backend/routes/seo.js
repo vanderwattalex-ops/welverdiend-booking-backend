@@ -49,7 +49,7 @@ const PAGES = [
 const SEED_VERSION = 2;
 const SEED = {
   "/": "2026-10-24", "/about.html": "2026-10-24", "/unit1.html": "2026-10-24", "/unit2.html": "2026-10-24",
-  "/wildlife.html": "2026-10-24", "/pets.html": "2026-10-24", "/location.html": "2026-10-24",
+  "/wildlife.html": "2026-10-24", "/pets.html": "2027-01-02", "/location.html": "2026-10-24",
   "/faq.html": "2026-10-24", "/reviews.html": "2026-10-24", "/contact.html": "2026-10-24",
   "/policies.html": "2026-10-24", "/booking-widget.html": "2026-10-24",
   "/n1-overnight-stop.html": "2026-11-06", "/accommodation-near-grey-college-toyota-stadium.html": "2026-11-06",
